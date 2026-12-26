@@ -1,0 +1,6 @@
+{
+  "name":"relay-relief-lab",
+  "private":true,
+  "type":"module",
+  "scripts":{"dev":"node scripts/dev.mjs","test":"node tests/check.mjs"}
+}

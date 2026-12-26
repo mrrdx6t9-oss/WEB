@@ -46,7 +46,7 @@ assert.deepEqual(actions(registerActions).map(a=>a.name),['read_hubs','compare_h
 assert.deepEqual(actions(bridge).map(a=>[a.name,a.effect]),[['read_hubs','read'],['compare_hubs','read']])
 const root=new URL('../',import.meta.url)
 const list=JSON.parse(readFileSync(new URL('photos.json',root)))
-assert.equal(list.length,55)
+assert.equal(list.length,63)
 assert.equal(new Set(list.map(p=>p.src)).size,list.length)
 for(const p of list){
   assert(p.w>=3840&&p.h>=2160&&p.by&&p.license&&p.bytes>0)

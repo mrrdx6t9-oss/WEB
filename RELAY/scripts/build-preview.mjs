@@ -9,7 +9,7 @@ const dest=resolve(process.argv[2])
 if ((dest+sep).startsWith(root)) throw new Error('Keep the preview outside the source directory.')
 mkdirSync(dest)
 for (const entry of readdirSync(root)) {
-  if (['tests','scripts','README.md','relay.hocon'].includes(entry)) continue
+  if (['tests','scripts','package.json','design-qa.md','README.md','relay.hocon'].includes(entry)) continue
   cpSync(join(root,entry),join(dest,entry),{recursive:true})
 }
 
