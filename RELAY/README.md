@@ -29,3 +29,7 @@ The browser runtime is the [Open Agentic Web reference implementation](https://g
 - [Sebastian Pena Lambarri, Dudh Koshi](https://unsplash.com/photos/flowing-body-of-water-near-trees-RtlYGOJUo60)
 
 The journal's 4K designation applies to the source photographs, each at least 3840 × 2160. A full-resolution request connects to the image host only when the visitor chooses it. If the original cannot load, the local preview remains visible. The three opening illustrations were AI-generated and are separate from the documentary photographs. They depict fictional scenes. The map uses Natural Earth land geometry via world-atlas. Font and map license files are in assets.
+
+## Protected review builds
+
+Run `node scripts/build-preview.mjs ../relay-preview` with a new destination and use that directory for an authenticated Vercel preview. Vercel requires the visitor’s existing session for the manifest, network and link files. The script adjusts those reads in the review copy only. Cross-origin requests still omit cookies. The reviewed pages remain access-controlled. Run public agent discovery checks against a public deployment of the original files.
