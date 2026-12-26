@@ -41,3 +41,9 @@ The journal's 4K designation applies to the source photographs, each at least 38
 ## Protected review builds
 
 Run `node scripts/build-preview.mjs ../relay-preview` with a new destination and use that directory for an authenticated Vercel preview. Vercel requires the visitor’s existing session for the manifest, network and link files. The script adjusts those reads in the review copy only. Cross-origin requests still omit cookies. The reviewed pages remain access-controlled. Run public agent discovery checks against a public deployment of the original files.
+
+## Photo motion and example
+
+Open the 4K control on the first panel for a full-window photographic sequence. Use the arrow keys, buttons or swipe to navigate. The Cutouts switch toggles geometric masks. This view uses eight local 3840 × 2160 WebP crops of Unsplash photographs 56–63. The journal retains links to the uncropped originals. Large displays can use these local files in the collage. Small screens get smaller previews first. No 3D renderer is required.
+
+In About, select How it works and try the group of six in Sylhet. Compare hubs with step-free access enabled. River School has enough beds, but the group lacks one kit and six transport seats. The form allows changing the inputs before any plan is saved.

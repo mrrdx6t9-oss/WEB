@@ -82,10 +82,11 @@ export function initCollage({$, $$, t, icon, form, getArea}){
    step=n
    root.dataset.step=n
    cuts.forEach((el,i)=>{
+     el.getAnimations().forEach(a=>a.cancel())
      const entry=frames[n][i]
      if(!entry){
        if(!el.hidden&&prev!==-1&&!reduced.matches){
-         el.animate([{opacity:1},{opacity:0,transform:'perspective(800px) rotateY(-85deg)'}],{duration:260}).finished.then(()=>{if(!frames[step][i])el.hidden=true})
+         el.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(12px) scale(.96)'}],{duration:240,easing:'ease-in'}).onfinish=()=>{if(!frames[step][i])el.hidden=true}
        }else el.hidden=true
        return
      }
@@ -100,6 +101,12 @@ export function initCollage({$, $$, t, icon, form, getArea}){
        img.alt=''
        img.src=source(entry)
        if(isPhoto){
+         // A 4K variant is useful on large displays. Keep small displays on the 900px crop.
+         if(matchMedia('(min-width: 1700px), (min-width: 1000px) and (min-resolution: 2dppx)').matches && !navigator.connection?.saveData){
+           img.srcset=source(entry)+' 900w, assets/uhd/'+entry+'.webp 3840w'
+           img.sizes=Math.ceil((i===1?0.37:0.24)*innerWidth)+'px'
+           img.onerror=()=>{img.onerror=null;img.removeAttribute('srcset')}
+         }
          const button=document.createElement('button')
          button.dataset.photo=entry-1
          button.setAttribute('aria-label',t('photo')+' '+entry)
@@ -111,7 +118,11 @@ export function initCollage({$, $$, t, icon, form, getArea}){
      if(old)old.remove()
      el.append(paper)
      if(!reduced.matches&&entry!==frames[prev]?.[i]){
-       el.animate([{opacity:0,transform:prev<0?'translateY(9px)':'perspective(900px) rotateY(84deg)'},{opacity:1,transform:'none'}],{duration:520,delay:i*28,fill:'backwards',easing:'cubic-bezier(.18,.66,.2,1)'})
+       const right=(i%2===0)===(n>prev)
+       const wipe=right?'polygon(0 0,0 0,0 100%,0 100%)':'polygon(100% 0,100% 0,100% 100%,100% 100%)'
+       const middle=right?'polygon(0 0,85% 0,56% 100%,0 100%)':'polygon(38% 0,100% 0,100% 100%,15% 100%)'
+       paper.animate([{clipPath:wipe,opacity:.5},{clipPath:middle,opacity:1,offset:.52},{clipPath:'polygon(0 0,100% 0,100% 100%,0 100%)'}],{duration:590,delay:i*22,fill:'backwards',easing:'cubic-bezier(.19,.65,.25,1)'})
+       paper.querySelector('img').animate([{transform:'scale(1.09)'},{transform:'none'}],{duration:780,easing:'ease-out'})
      }
    })
    $('#counter').textContent='0'+(n+1)

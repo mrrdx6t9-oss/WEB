@@ -55,3 +55,11 @@ for(const p of list){
   assert(statSync(new URL('assets/'+preview+'.webp',root)).size>0)
 }
 console.log('Passed',cases,'requests, invalid inputs, action registrations and',list.length,'photo records.')
+for(let id=56;id<=63;id++){
+  const bytes=readFileSync(new URL('assets/uhd/'+id+'.webp',root))
+  assert.equal(bytes.toString('ascii',8,12),'WEBP')
+  assert.equal(bytes.toString('ascii',12,16),'VP8 ')
+  assert.equal(bytes.readUInt16LE(26)&0x3fff,3840)
+  assert.equal(bytes.readUInt16LE(28)&0x3fff,2160)
+}
+console.log('Eight 4K photo crops present.')

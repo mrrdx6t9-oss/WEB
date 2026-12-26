@@ -26,4 +26,6 @@ Chromium layout measurements covered 18 viewport sizes from 320 × 568 to 2560 �
 
 All 63 local journal previews decoded. The planner passed 504 input combinations and invalid-request checks. The browser smoke test exercised all four service choices, sample coordinates for Koshi, manual region selection, bed availability, a plan download, journal navigation and assistant startup. The reference Stage 1 check passed with scripted model responses. Live provider responses and physical GPS hardware were outside these checks.
 
+The 4K viewer decoded all eight local images at 3840 × 2160. Checked the mask switch, gallery close, transparent buttons, 2D reveals and the six-person example in Chromium. The scripted reference run preceded these visual changes.
+
 final result: passed

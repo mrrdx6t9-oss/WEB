@@ -1,3 +1,4 @@
+import {initField} from './field.js'
 import {services,sites,match} from './planner.js'
 import {words} from './languages.js'
 import {icon} from './icons.js'
@@ -131,6 +132,8 @@ function review(input,chosen=0,saved=false,beds=""){
 }
 window.addEventListener('relay:review',e=>review(e.detail))
 
+const connectField=initField({$,t})
+$('#example').onclick=()=>form({area:'river',people:6,needs:services,stepFree:true})
 let photos=[],selection=[],sequence=[],active=0,shown=0
 const thumbnail=p=>p.area?'assets/regions/'+p.area+'.webp':'assets/field/'+p.id+'.webp'
 const gallery=$('#gallery')
@@ -240,6 +243,7 @@ $('#more').onclick=()=>{
 }
 fetch('photos.json').then(r=>r.json()).then(list=>{
   photos=list
+  connectField(list)
   $$('.location-photo').forEach(b=>{
     const index=photos.findIndex(p=>p.area===b.dataset.area)
     if(index<0)return

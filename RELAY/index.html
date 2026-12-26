@@ -35,6 +35,7 @@
    <div class="main-grid">
     <div id="mosaic" data-step="0" aria-label="Flood relief photo collage">
      <div class="cuts"></div>
+     <button class="lens" id="open-reel" aria-label="Open 4K photo gallery" disabled><i data-i="expand"></i>4K</button>
      <div class="inset" hidden><span class="eyebrow"></span><h2></h2><button id="inset-action" class="text-link"><span></span><i data-i="diagonal"></i></button></div>
      <span id="cross" aria-hidden="true" hidden><i data-i="cursor"></i></span>
     </div>
@@ -152,7 +153,8 @@
   <ol><li><strong data-t="step1">Tell us what you need</strong><p data-t="s1">Choose a region, group size and services. No names or sign-in.</p></li>
     <li><strong data-t="step2">Compare local hubs</strong><p data-t="s2">We check beds, kits and seats together and flag anything missing.</p></li>
     <li><strong data-t="step3">You decide</strong><p data-t="s3">Review the options and save a practice plan on this device.</p></li></ol>
-  <button class="primary" data-plan="all"><span data-t="start">Build a plan</span><i data-i="arrow"></i></button>
+  <div class="case-actions"><button class="primary" data-plan="all"><span data-t="start">Build a plan</span><i data-i="arrow"></i></button>
+  <button class="outline" id="example"><i data-i="people"></i><span data-t="example">Try a group of six in Sylhet</span></button></div>
   <footer>
     <p data-t="credits">The shelters and inventories are simulated. The collage combines AI illustrations and photographs. All 63 journal photos are credited individually. Map data by Natural Earth.</p>
     <div class="links"><a href="#journal" data-t="journal">Field journal</a><a href="agent-manifest.json">Agent manifest ↗</a><a href="relay.network.json">Network JSON ↗</a><a href="photos.json">Photo credits ↗</a><a href="#home" data-t="home">Home</a></div>
@@ -161,6 +163,13 @@
 </div>
 </main>
 <a class="return-services glass" href="#services" hidden><i data-i="up"></i><span data-t="services">Services</span></a>
+<dialog id="reel" aria-label="4K field photographs" class="panes">
+ <div id="reel-photo"></div>
+ <div class="reel-top row"><div><span id="reel-count"></span><span id="reel-status" role="status"></span></div>
+ <div class="arrows"><button class="lens" id="reel-mode" aria-pressed="true" aria-label="Toggle photo cutouts"><i data-i="home"></i><span data-t="cutout">Cutouts</span></button><button class="lens" id="reel-close" aria-label="Close gallery"><i data-i="close"></i></button></div></div>
+ <div class="reel-bottom row"><div aria-live="polite"><span id="reel-place"></span><h2 id="reel-title"></h2><a target="_blank" rel="noopener noreferrer" id="reel-credit"></a></div>
+ <div class="arrows"><button class="lens" id="reel-prev" aria-label="Previous photo"><i data-i="left"></i></button><button class="lens" id="reel-next" aria-label="Next photo"><i data-i="right"></i></button></div></div>
+</dialog>
 <dialog id="planner" aria-labelledby="plan-title"></dialog>
 <dialog id="viewer" aria-label="Field photograph"></dialog>
 <noscript>This practice tool needs JavaScript. No emergency services are connected.</noscript>
