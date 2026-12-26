@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#071d1d">
+<meta name="description" content="Practise making a flood relief plan. Compare simulated shelter, supplies and transport at one hub and see what's missing.">
+<title>RELAY — Flood relief simulator</title>
+<link rel="icon" href="mark.svg">
+<link rel="preload" as="font" href="assets/body.woff2" type="font/woff2" crossorigin>
+<link rel="preload" as="font" href="assets/serif.woff2" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+<script type="module" src="assistant.js"></script>
+</head>
+<body>
+<a class="skip" href="#services">Skip to services</a>
+<main>
+<section id="home" class="opening">
+  <div class="scenery" aria-hidden="true"><img id="scene" fetchpriority="high" src="assets/river.webp" alt=""></div>
+  <header class="frame">
+    <a href="#home" class="logo"><img src="mark.svg" alt="" width="42" height="40">RELAY</a>
+    <nav class="glass" id="nav"><a href="#services" data-t="services">Services</a><a href="#how" data-t="how">How it works</a><a href="#journal" data-t="journal">Field journal</a><a href="#about" data-t="about">About</a></nav>
+    <div class="utilities">
+      <label class="language glass"><i data-i="globe"></i><span id="lang-code">EN</span><i data-i="down"></i>
+        <select id="lang" aria-label="Language"><option value="en">English</option><option value="bn">বাংলা</option><option value="hi">हिन्दी</option></select>
+      </label>
+      <button id="theme" class="circle glass" aria-label="Change theme" aria-pressed="false"><i data-i="sun"></i></button>
+      <a class="ask" href="#assistant"><i data-i="spark"></i><span data-t="ask">Ask Relay</span></a>
+      <button id="menu" class="circle glass" aria-expanded="false" aria-controls="nav" aria-label="Navigation"><i data-i="menu"></i></button>
+    </div>
+  </header>
+  <div class="frame first">
+    <div class="intro">
+      <div class="eyebrow"><b class="signal"></b><span data-t="badge">Flood relief simulator</span></div>
+      <h1><span data-t="line1">One request.</span><br><em data-t="line2">Help in reach</em><b>.</b></h1>
+      <p data-t="lead">Find shelter, supplies and transport for your whole group in one place.</p>
+    </div>
+    <div class="scene-switch" aria-label="Illustrated scenes">
+      <button class="circle glass" id="prev" aria-label="Previous scene"><i data-i="left"></i></button>
+      <span id="counter">01</span><span class="rail"><b></b></span><span>03</span>
+      <button class="circle glass" id="next" aria-label="Next scene"><i data-i="right"></i></button>
+    </div>
+    <div id="services" tabindex="-1">
+      <div class="row">
+        <h2 data-t="choose">What do you need?</h2>
+        <button class="link" data-plan="all"><span data-t="all">All three services</span><i data-i="arrow"></i></button>
+      </div>
+      <div class="cards">
+        <button class="service glass" data-plan="shelter"><i data-i="house"></i><span><strong data-t="shelter">Shelter</strong><small data-t="beds">Find a place to stay</small></span><i class="go" data-i="diagonal"></i></button>
+        <button class="service glass" data-plan="supplies"><i data-i="box"></i><span><strong data-t="supplies">Supplies</strong><small data-t="kits">Food, water and essentials</small></span><i class="go" data-i="diagonal"></i></button>
+        <button class="service glass" data-plan="transport"><i data-i="van"></i><span><strong data-t="transport">Transport</strong><small data-t="seats">Plan a ride to a hub</small></span><i class="go" data-i="diagonal"></i></button>
+      </div>
+      <div class="row last"><span><i data-i="info"></i><span data-t="warning">Practice only. No real aid is dispatched.</span></span><a href="#how"><span data-t="explore">Explore Relay</span><i data-i="down"></i></a></div>
+    </div>
+  </div>
+</section>
+<section id="how" class="frame chapter two">
+  <div><div class="eyebrow" data-t="how">How it works</div><h2 data-t="story">Keep everyone together.</h2>
+    <ol><li><strong data-t="step1">Tell us what you need</strong><p data-t="s1">Choose a region, group size and services. No names or sign-in.</p></li>
+    <li><strong data-t="step2">Compare local hubs</strong><p data-t="s2">We check beds, kits and seats together and flag anything missing.</p></li>
+    <li><strong data-t="step3">You decide</strong><p data-t="s3">Review the options and save a practice plan on this device.</p></li></ol>
+    <button class="primary" data-plan="all"><span data-t="start">Build a plan</span><i data-i="arrow"></i></button>
+  </div>
+  <div class="collage" aria-label="Field journal photo selection">
+    <button data-photo="0" aria-label="River crossing, photo and credits"></button><button data-photo="2" aria-label="Rescue boats, photo and credits"></button><button data-photo="4" aria-label="River landscape, photo and credits"></button><button data-photo="5" aria-label="Cleanup, photo and credits"></button><button data-photo="7" aria-label="Flood response, photo and credits"></button>
+    <div><img loading="lazy" src="mark.svg" alt=""></div>
+  </div>
+</section>
+<section class="atlas" id="regions">
+ <div class="frame chapter two">
+  <div class="map"><strong id="map-region">Sundarbans</strong><img src="assets/world.svg" loading="lazy" alt=""><span class="pin"></span><button class="circle glass" id="zoom" aria-label="Zoom map" aria-pressed="false"><i data-i="plus"></i></button></div>
+  <div><div class="eyebrow" data-t="regions">Practice regions</div><h2 data-t="maptitle">Choose a starting point.</h2><p data-t="mapnote">Real regions, fictional hubs. Choose one to explore a different supply situation.</p>
+    <div id="area-list"></div>
+  </div>
+ </div>
+</section>
+<section id="assistant" class="chapter frame">
+  <div class="eyebrow" data-t="ask">Ask Relay</div><h2 data-t="chat">Plan in your own words.</h2>
+  <p data-t="chatnote">Optional AI chat sends messages and demo details to the model provider you choose. Use fictional details only. The service buttons work without a key.</p>
+  <p id="assistant-status" role="status">Loading the browser assistant…</p>
+  <div id="agent-app">
+    <div data-ns-slot="header"></div>
+    <div class="modelbar"><div data-ns-slot="agents"></div>
+    <details class="settings"><summary>AI model settings</summary><div data-ns-slot="settings"></div></details></div>
+    <div data-ns-slot="chat"></div>
+  </div>
+</section>
+<section id="journal" class="frame chapter">
+  <div class="eyebrow" data-t="journal">Field journal</div>
+  <div class="row"><h2 data-t="lens">After the water rises.</h2><span class="number">55 / 4K+</span></div>
+  <p data-t="journalnote">Explore the regions and flood response in South Asia. Select a photo to see its credits or load the full resolution.</p>
+  <div id="filters" role="group" aria-label="Filter photos by country">
+    <button data-country="all" aria-pressed="true" data-t="allPhotos">All photos</button>
+    <button data-country="in" aria-pressed="false" data-t="india">India</button>
+    <button data-country="bd" aria-pressed="false" data-t="bangladesh">Bangladesh</button>
+    <button data-country="np" aria-pressed="false" data-t="nepal">Nepal</button>
+  </div>
+  <span id="photo-count" aria-live="polite"></span>
+  <div id="gallery"></div><button id="more" hidden class="outline" data-t="more">Show more photographs</button>
+</section>
+<footer id="about">
+ <div class="frame chapter"><a class="logo" href="#home"><img src="mark.svg" alt="" width="42" height="40">RELAY</a>
+ <p data-t="mission">A flood relief rehearsal for families and volunteers. Try different needs and discover where a group could be left short before anyone makes a commitment.</p>
+ <p data-t="credits">All hub data is simulated. Opening scenes are AI illustrations. Photographs from Wikimedia Commons and Unsplash. See each photo for credits and licensing. Map data by Natural Earth.</p>
+ <div class="links"><a href="#services" data-t="services">Services</a><a href="agent-manifest.json">Agent manifest ↗</a><a href="relay.network.json">Network JSON ↗</a><a href="photos.json">Photo credits ↗</a><a href="#home" data-t="top">Back to top ↑</a></div></div>
+</footer>
+</main>
+<a class="return-services glass" href="#services" hidden><i data-i="up"></i><span data-t="services">Services</span></a>
+<dialog id="planner" aria-labelledby="plan-title"></dialog>
+<dialog id="viewer" aria-label="Field photograph"></dialog>
+<noscript>This practice tool needs JavaScript. No emergency services are connected.</noscript>
+</body>
+</html>

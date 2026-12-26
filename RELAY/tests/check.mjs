@@ -1,0 +1,57 @@
+import assert from 'node:assert/strict'
+import { readFileSync, statSync } from 'node:fs'
+import { match, sites, services } from '../planner.js'
+import { registerActions } from '../site-actions.js'
+import { registerActions as bridge } from '../bridge/bridge-actions.js'
+
+let cases=0
+for (const area of Object.keys(sites)) {
+  for (const stepFree of [false,true]) {
+    for (let people=1;people<=12;people++) {
+      for(let mask=1;mask<8;mask++) {
+        const needs=services.filter((_,i)=>mask&(1<<i))
+        const result=match({area,people,needs,stepFree})
+        assert(result.ok && result.simulation)
+        const candidates=sites[area].hubs.filter(h=>!stepFree||h[4])
+        assert.equal(candidates.length,result.other.length+1)
+        const choices=[result.best,...result.other]
+        for (const choice of choices){
+          const hub=candidates.find(h=>h[0]===choice.hub)
+          assert(hub)
+          assert.equal(choice.lines.length,needs.length)
+          for (const line of choice.lines) {
+            assert(needs.includes(line.key))
+            assert.equal(line.available,hub[1+services.indexOf(line.key)])
+            assert.equal(line.covered,Math.min(people,line.available))
+            assert.equal(line.covered+line.missing,people)
+          }
+          assert.equal(choice.complete,choice.shortfall===0)
+          assert.equal(choice.shortfall,choice.lines.reduce((sum,l)=>sum+l.missing,0))
+          assert(result.best.satisfied>choice.satisfied||result.best.shortfall<=choice.shortfall)
+        }
+        cases++
+      }
+    }
+  }
+}
+for(const bad of [{people:0},{people:13},{people:1.2},{area:'toString'},{area:['delta']},{needs:['supplies','supplies']},{needs:[]},{needs:['other']},{stepFree:0},{name:'invalid'}]){
+  assert.equal(match({area:'delta',people:2,needs:['shelter'],stepFree:false,...bad}).ok,false)
+}
+const actions=setup=>{
+ const result=[]
+ setup({register:a=>result.push(a)})
+ return result
+}
+assert.deepEqual(actions(registerActions).map(a=>a.name),['read_hubs','compare_hubs','show_plan'])
+assert.deepEqual(actions(bridge).map(a=>[a.name,a.effect]),[['read_hubs','read'],['compare_hubs','read']])
+const root=new URL('../',import.meta.url)
+const list=JSON.parse(readFileSync(new URL('photos.json',root)))
+assert.equal(list.length,55)
+assert.equal(new Set(list.map(p=>p.src)).size,list.length)
+for(const p of list){
+  assert(p.w>=3840&&p.h>=2160&&p.by&&p.license&&p.bytes>0)
+  assert.equal(new URL(p.page).protocol,'https:')
+  const preview=p.area?'regions/'+p.area:'field/'+p.id
+  assert(statSync(new URL('assets/'+preview+'.webp',root)).size>0)
+}
+console.log('Passed',cases,'requests, invalid inputs, action registrations and',list.length,'photo records.')

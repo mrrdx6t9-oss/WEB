@@ -1,0 +1,78 @@
+{
+  "brand": "RELAY",
+  "networks": [
+    {
+      "name": "relay",
+      "front_man": "coordinator",
+      "hocon": "./relay.network.json",
+      "description": "Compare simulated flood relief hubs for shelter, supplies and transport. Identify missing capacity and review a plan without dispatching aid.",
+      "sample_queries": [
+        "What areas can I explore?",
+        "Compare all three services for six people in Sylhet, with step-free access.",
+        "Show a plan for four people in the Sundarbans needing beds and a ride, no step-free requirement."
+      ],
+      "tags": [
+        "disaster-preparedness",
+        "flood-relief",
+        "accessibility"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Only this site’s synthetic inventory is needed. Other sites may query the public demo data."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "relay",
+    "front_man": "coordinator",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#155e54"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "relay",
+        "front_man": "coordinator",
+        "aliases": [
+          "relay",
+          "coordinator"
+        ],
+        "url": "relay"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "read_hubs",
+      "compare_hubs",
+      "show_plan"
+    ]
+  }
+}
