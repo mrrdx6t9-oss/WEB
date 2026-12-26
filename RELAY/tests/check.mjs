@@ -55,7 +55,7 @@ for(const p of list){
   assert(statSync(new URL('assets/'+preview+'.webp',root)).size>0)
 }
 console.log('Passed',cases,'requests, invalid inputs, action registrations and',list.length,'photo records.')
-for(let id=56;id<=63;id++){
+for(let id=55;id<=62;id++){
   const bytes=readFileSync(new URL('assets/uhd/'+id+'.webp',root))
   assert.equal(bytes.toString('ascii',8,12),'WEBP')
   assert.equal(bytes.toString('ascii',12,16),'VP8 ')
@@ -63,3 +63,19 @@ for(let id=56;id<=63;id++){
   assert.equal(bytes.readUInt16LE(28)&0x3fff,2160)
 }
 console.log('Eight 4K photo crops present.')
+const {order}=await import('../cover.js')
+const {polygons}=await import('../collage.js')
+assert.deepEqual([...order].sort((a,b)=>a-b),[55,56,57,58,59,60,61,62])
+for(const [width,height] of [[290,148],[354,238],[824,530],[927,621],[1250,810],[3840,2160]]){
+ const all=polygons(width,height),hex=all[3]
+ const lengths=hex.map(([x,y],i)=>Math.hypot(x-hex[(i+1)%6][0],y-hex[(i+1)%6][1]))
+ assert.equal(hex.length,6)
+ assert(Math.max(...lengths)-Math.min(...lengths)<1e-6)
+ let area=0
+ for(const shape of all)shape.forEach(([x,y],n)=>{
+  const [u,v]=shape[(n+1)%shape.length]
+  area+=(x*v-u*y)/2
+ })
+ assert(Math.abs(width*height-area)<1e-5)
+}
+console.log('Verified regular centre hexagon, tile areas and landscape list.')

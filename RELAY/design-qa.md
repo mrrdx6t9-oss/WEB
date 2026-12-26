@@ -28,4 +28,6 @@ All 63 local journal previews decoded. The planner passed 504 input combinations
 
 The 4K viewer decoded all eight local images at 3840 × 2160. Checked the mask switch, gallery close, transparent buttons, 2D reveals and the six-person example in Chromium. The scripted reference run preceded these visual changes.
 
+The full-screen landscape sequence sits above the paper layout. The opening selection omits the portrait and uses the Dudh Koshi river photograph in its place. The centre is now photographic. Six equal sides and total polygon coverage are checked in tests/check.mjs.
+
 final result: passed

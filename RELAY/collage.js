@@ -1,31 +1,42 @@
-// Polygon vertices follow the paper sections of the drawing on a 1000 × 560 canvas.
-const shapes=[
- [[0,0],[304,0],[384,130],[181,560],[0,560]],
- [[304,0],[850,0],[766,169],[408,169]],
- [[850,0],[1000,0],[1000,289],[705,289]],
- [[408,169],[550,169],[624,289],[559,422],[420,422],[324,257]],
- [[550,169],[766,169],[705,289],[624,289]],
- [[624,289],[1000,289],[1000,422],[559,422]],
- [[324,257],[420,422],[500,560],[181,560]],
- [[420,422],[649,422],[580,560],[500,560]],
- [[649,422],[1000,422],[1000,560],[580,560]]
-]
+import {preview} from './cover.js'
+// Solve the joints in display pixels so that every side of the centre hexagon
+// stays equal even when the viewport changes aspect ratio.
+export function polygons(w,h){
+ const cx=w*.48,cy=h*.55,r=Math.min(w*.13,h*.231)
+ const dy=r*Math.sqrt(3)/2,top=cy-dy,bot=cy+dy
+ const a=[cx-r/2,top],b=[cx+r/2,top],c=[cx+r,cy]
+ const d=[cx+r/2,bot],e=[cx-r/2,bot],f=[cx-r,cy]
+ const upper=[.302*w,0],lower=[Math.max(.09*w,f[0]-(h-cy)/Math.sqrt(3)),h]
+ const end=[.867*w,0],mid=[.704*w,cy],join=[end[0]+(mid[0]-end[0])*top/cy,top]
+ const foot=[.462*w,h],corner=[.661*w,bot],right=[.587*w,h]
+ return [
+  [[0,0],upper,a,lower,[0,h]],
+  [upper,end,join,a],
+  [end,[w,0],[w,cy],mid],
+  [a,b,c,d,e,f],
+  [b,join,mid,c],
+  [c,[w,cy],[w,bot],d],
+  [f,e,foot,lower],
+  [e,corner,right,foot],
+  [corner,[w,bot],[w,h],right]
+ ]
+}
 const frames=[
- ['portrait',57,'school','brand','press','hands',60,62,'river'],
- ['hall',59],
- ['hands',61,'kits','brand',58,null,'portrait'],
- ['river',56,'portrait','brand',63,60,'press',57]
+ [58,56,55,57,'brand',61,60,62,59],
+ [59,55],
+ [62,61,58,60,56,null,57],
+ [57,56,55,58,59,60,61,62]
 ]
 const langAction=(t,service)=>t(service==='shelter'?'findShelter':service==='supplies'?'findSupplies':'findTransport')
 const actions=['shelter','supplies','transport']
-function geometry(el,points){
+function geometry(el,points,W,H){
   const xs=points.map(p=>p[0]),ys=points.map(p=>p[1])
   const left=Math.min(...xs),top=Math.min(...ys),w=Math.max(...xs)-left,h=Math.max(...ys)-top
   // Offset the shared edges equally, retaining square outer page edges.
   const edges=points.map(([x,y],i)=>{
     const [xx,yy]=points[(i+1)%points.length]
     const dx=xx-x,dy=yy-y,l=Math.hypot(dx,dy)
-    const gap=(x===xx&&(x===0||x===1000))||(y===yy&&(y===0||y===560))?0:5.5
+    const gap=(x===xx&&(x===0||x===W))||(y===yy&&(y===0||y===H))?0:Math.min(6,W*.005)
     return [-dy/l,dx/l,(y*dx-x*dy)/l+gap]
   })
   const coords=edges.map(([a,b,c],i)=>{
@@ -33,16 +44,15 @@ function geometry(el,points){
     const x=(c*e-b*f)/det,y=(a*f-c*d)/det
     return (x-left)/w*100+'% '+(y-top)/h*100+'%'
   })
-  Object.assign(el.style,{left:left/10+'%',top:top/5.6+'%',width:w/10+'%',height:h/5.6+'%',clipPath:'polygon('+coords.join(',')+')'})
+  Object.assign(el.style,{left:left/W*100+'%',top:top/H*100+'%',width:w/W*100+'%',height:h/H*100+'%',clipPath:'polygon('+coords.join(',')+')'})
 }
-const source=value=>typeof value==='number'?'assets/field/'+value+'.webp':
-  (['river','camp','kits'].includes(value)?'assets/':'assets/edition/')+value+'.webp'
+const source=preview
 export function initCollage({$, $$, t, icon, form, getArea}){
  const root=$('#mosaic'),story=$('.story'),sticky=$('.sticky')
- const cuts=shapes.map((points,i)=>{
+ const cuts=Array.from({length:9},(_,i)=>{
   const el=document.createElement('div')
   el.className='cut cut-'+i
-  geometry(el,points)
+
   $('.cuts').append(el)
   return el
  })
@@ -56,7 +66,7 @@ export function initCollage({$, $$, t, icon, form, getArea}){
     return
   }
   if(i<0){jump(3);return}
-  if(location.hash&&location.hash!=='#home')history.replaceState(null,'','#home')
+  if(location.hash&&location.hash!=='#cutouts')history.replaceState(null,'','#cutouts')
   window.scrollTo({top:story.offsetTop-$('header').offsetHeight+distance*i/3,behavior:reduced.matches?'instant':'smooth'})
  }
  for(let i=0;i<7;i++){
@@ -142,6 +152,13 @@ export function initCollage({$, $$, t, icon, form, getArea}){
    story.style.height=sticky.offsetHeight+distance+'px'
    update()
  }
+ const layout=()=>{
+  const w=root.clientWidth,h=root.clientHeight
+  if(!w||!h)return
+  polygons(w,h).forEach((shape,i)=>geometry(cuts[i],shape,w,h))
+ }
+ new ResizeObserver(layout).observe(root)
+ layout()
  new ResizeObserver(resize).observe(sticky)
  addEventListener('resize',resize)
  addEventListener('scroll',()=>{if(!queued){queued=true;requestAnimationFrame(update)}},{passive:true})

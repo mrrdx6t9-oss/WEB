@@ -1,7 +1,21 @@
-// The full-size local files are requested only when the visitor opens the photo view.
+import {polygons} from './collage.js'
+import {order,preview} from './cover.js'
 export function initField({$,t}){
  const reel=$('#reel'),layer=$('#reel-photo'),status=$('#reel-status')
- const order=[57,59,60,56,58,63,61,62]
+
+ const shapeReel=()=>{
+   const w=layer.clientWidth,h=layer.clientHeight
+   if(!w||!h)return
+   // A virtual widescreen composition preserves the hexagon on narrow phones.
+   const breadth=Math.max(w,h*1.24),left=(w-breadth)*.5
+   const contours=polygons(breadth,h).map(shape=>{
+     const x=shape.reduce((v,p)=>v+p[0],0)/shape.length
+     const y=shape.reduce((v,p)=>v+p[1],0)/shape.length
+     return 'M'+shape.map(([u,v])=>[(left+u+(x-u)*.012).toFixed(1),(v+(y-v)*.012).toFixed(1)].join(' ')).join('L')+'Z'
+   })
+   layer.style.setProperty('--reel-mask','path("'+contours.join(' ')+'")')
+ }
+ new ResizeObserver(shapeReel).observe(layer)
  const reduce=matchMedia('(prefers-reduced-motion: reduce)')
  let index=0,task=0,records,swipe
  const pad=i=>String(i).padStart(2,'0')
@@ -20,13 +34,12 @@ export function initField({$,t}){
   full.src='assets/uhd/'+id+'.webp'
   full.alt=p.title
   const proxy=new Image()
-  proxy.src='assets/field/'+id+'.webp'
+  proxy.src=preview(id)
   proxy.alt=p.title
   layer.replaceChildren(proxy)
   if(!reduce.matches){
-   const clip=dir>0?'polygon(0 0,15% 0,0 100%,0 100%)':'polygon(100% 0,100% 0,100% 100%,85% 100%)'
    layer.getAnimations().forEach(a=>a.cancel())
-   layer.animate([{clipPath:clip,transform:'scale(1.055)'},{clipPath:'polygon(0 0,100% 0,100% 100%,0 100%)',transform:'scale(1)'}],{duration:550,easing:'cubic-bezier(.21,.8,.18,1)'})
+   layer.animate([{opacity:.4,transform:'scale(1.04) translateX('+(dir*1.5)+'%)'},{opacity:1,transform:'scale(1)'}],{duration:550,easing:'cubic-bezier(.21,.8,.18,1)'})
   }
   try{
     await full.decode()
@@ -37,6 +50,7 @@ export function initField({$,t}){
  }
  return list=>{
   records=list
+  $('#enlarge').onclick=()=>{reel.showModal();show(Number($('#enlarge').dataset.index)||0)}
   $('#open-reel').disabled=false
   $('#open-reel').onclick=()=>{reel.showModal();show(0)}
   $('#reel-close').onclick=()=>reel.close()

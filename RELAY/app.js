@@ -1,3 +1,4 @@
+import {initCover} from './cover.js'
 import {initField} from './field.js'
 import {services,sites,match} from './planner.js'
 import {words} from './languages.js'
@@ -7,6 +8,8 @@ import {initCollage} from './collage.js'
 import {initMap} from './map.js'
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)]
 $$('[data-i]').forEach(el=>el.innerHTML=icon(el.dataset.i))
+for(const child of $$('#services > :is(.cards,.primary,.warning)'))$('#quick').append(child.cloneNode(true))
+const cover=initCover({$,$$,icon})
 const planner=$('#planner'),viewer=$('#viewer')
 const read=k=>{try{return localStorage.getItem('relay-'+k)}catch{return null}}
 const write=(k,v)=>{try{localStorage.setItem('relay-'+k,v)}catch{}}
@@ -48,6 +51,7 @@ function language(v){
   $('#lang-code').textContent=lang.toUpperCase()
   $$('[data-t]').forEach(el=>el.textContent=t(el.dataset.t))
   $$('.location-photo').forEach(el=>el.setAttribute('aria-label',t('photo')+' · '+sites[el.dataset.area].name))
+  cover.language(lang,t)
   atlas.refresh()
   collage.refresh()
   sky(false)
@@ -68,16 +72,19 @@ function go(hash,initial=false){
   })
   $('nav').style.setProperty('--tab',['home','map','about'].indexOf(column))
   let target=['journal','sky','assistant','about','how','buildings','spaces','map'].includes(key)?document.getElementById(key):null
+  if(key==='cutouts')target=$('#cutouts')
   if(next==='map'&&!target)target=$('#map')
   const top=target?target.getBoundingClientRect().top+window.scrollY-$('header').offsetHeight:0
   window.scrollTo({top,behavior:changed||initial||motion.matches?'instant':'smooth'})
   if(changed&&!motion.matches)$('[data-column="'+next+'"]').animate([{opacity:.35,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:330,easing:'ease-out'})
-  if(key==='services')$('#services').focus({preventScroll:true})
+  if(key==='services')$('#quick .service').focus({preventScroll:true})
   refreshShortcut()
 }
 function refreshShortcut(){
-  $('.return-services').hidden=column!=='home'||$('#home').getBoundingClientRect().bottom>innerHeight*.58
+  document.body.classList.toggle('scenic',column==='home'&&window.scrollY<=4)
+  $('.return-services').hidden=column!=='home'||$('#cutouts').getBoundingClientRect().bottom>innerHeight*.58
 }
+window.addEventListener('resize',refreshShortcut)
 window.addEventListener('scroll',refreshShortcut,{passive:true})
 if('scrollRestoration' in history)history.scrollRestoration='manual'
 window.addEventListener('hashchange',()=>go(location.hash))
@@ -244,6 +251,7 @@ $('#more').onclick=()=>{
 fetch('photos.json').then(r=>r.json()).then(list=>{
   photos=list
   connectField(list)
+  cover.load(list)
   $$('.location-photo').forEach(b=>{
     const index=photos.findIndex(p=>p.area===b.dataset.area)
     if(index<0)return

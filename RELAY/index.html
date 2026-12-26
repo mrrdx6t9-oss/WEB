@@ -7,13 +7,14 @@
 <meta name="description" content="Practice a flood relief request with simulated shelter, supplies and transport across three regions in South Asia.">
 <title>RELAY — Flood relief simulator</title>
 <link rel="icon" href="mark.svg">
-<link rel="preload" href="assets/edition/portrait.webp" as="image">
+<link rel="preload" href="assets/field/57.webp" as="image">
 <link rel="preload" href="assets/manrope.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="river.css">
 <script type="module" src="app.js"></script>
 <script type="module" src="assistant.js"></script>
 </head>
-<body class="day">
+<body class="day scenic">
 <a class="skip" href="#services">Skip to services</a>
 <header><div class="frame mast">
  <a class="logo" href="#home" aria-label="Relay home"><img src="mark.svg" alt="">RELAY</a>
@@ -30,7 +31,33 @@
 </div></header>
 <main>
 <div data-column="home">
- <section id="home" class="story">
+ <section id="cover" aria-label="River landscapes">
+  <div id="scenery" aria-hidden="true"><img src="assets/field/57.webp" fetchpriority="high" alt=""></div>
+  <div class="frame cover-frame">
+   <div class="cover-main">
+    <div class="cover-heading">
+     <div class="eyebrow"><b class="signal"></b><span data-t="badge">Flood relief simulator</span></div>
+     <h1 id="question">What do<br>you <em>need?</em></h1>
+     <button id="view-cuts" class="crystal"><i data-i="hexagon"></i><span data-t="showCuts">View cutouts</span><i data-i="arrowDown"></i></button>
+    </div>
+    <div id="quick" aria-label="Services"></div>
+   </div>
+   <div class="album">
+    <div class="place-card">
+      <button id="enlarge" class="crystal" aria-label="View full photo"><i data-i="expand"></i></button>
+      <div><span id="place"></span><a id="credit" target="_blank" rel="noopener noreferrer"></a></div>
+    </div>
+    <div id="strip" role="group" aria-label="Choose a landscape"></div>
+    <div class="album-controls">
+      <span id="photo-index"></span>
+      <button id="back-photo" class="crystal" aria-label="Previous landscape"><i data-i="left"></i></button>
+      <button id="cycle" class="crystal" aria-label="Pause slideshow"><i data-i="pause"></i></button>
+      <button id="next-photo" class="crystal" aria-label="Next landscape"><i data-i="right"></i></button>
+    </div>
+   </div>
+  </div>
+ </section>
+ <section id="cutouts" class="story">
   <div class="sticky frame">
    <div class="main-grid">
     <div id="mosaic" data-step="0" aria-label="Flood relief photo collage">
@@ -144,7 +171,7 @@
     <p data-t="mission">RELAY lets families and volunteers rehearse a flood relief request. Compare beds, food kits and transport seats at the same shelter, and see where your group could be left short.</p>
     <a class="primary" href="#how"><span data-t="how">How it works</span><i data-i="arrowDown"></i></a>
    </div>
-   <div class="about-cuts"><button data-photo="62"><img loading="lazy" src="assets/field/63.webp" alt="A woman with an umbrella in Bangladesh"></button><button data-photo="58"><img loading="lazy" src="assets/field/59.webp" alt="Aerial view of a village in Bangladesh"></button><button data-photo="57"><img loading="lazy" src="assets/field/58.webp" alt="Ratargul forest by boat"></button></div>
+   <div class="about-cuts"><button data-photo="56"><img loading="lazy" src="assets/field/57.webp" alt="Alleppey backwaters seen from above"></button><button data-photo="58"><img loading="lazy" src="assets/field/59.webp" alt="Aerial view of a village in Bangladesh"></button><button data-photo="57"><img loading="lazy" src="assets/field/58.webp" alt="Ratargul forest by boat"></button></div>
   </div>
  </section>
  <section id="how" class="frame panel">
@@ -156,7 +183,7 @@
   <div class="case-actions"><button class="primary" data-plan="all"><span data-t="start">Build a plan</span><i data-i="arrow"></i></button>
   <button class="outline" id="example"><i data-i="people"></i><span data-t="example">Try a group of six in Sylhet</span></button></div>
   <footer>
-    <p data-t="credits">The shelters and inventories are simulated. The collage combines AI illustrations and photographs. All 63 journal photos are credited individually. Map data by Natural Earth.</p>
+    <p data-t="credits">The shelters and inventories are simulated. The opening photographs come from Unsplash. Shelter illustrations are AI-generated. All 63 journal photos are credited individually. Map data by Natural Earth.</p>
     <div class="links"><a href="#journal" data-t="journal">Field journal</a><a href="agent-manifest.json">Agent manifest ↗</a><a href="relay.network.json">Network JSON ↗</a><a href="photos.json">Photo credits ↗</a><a href="#home" data-t="home">Home</a></div>
   </footer>
  </section>
