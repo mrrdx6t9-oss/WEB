@@ -1,90 +1,143 @@
-export const order=[57,55,60,56,58,59,61,62]
-export const preview=id=>id===55?'assets/regions/valley.webp':'assets/field/'+id+'.webp'
+export const night=[
+  {
+    "id": "n17",
+    "cat": "Reflections at midnight",
+    "title": "Reflections at midnight",
+    "by": "Night collection",
+    "page": "https://images.unsplash.com/photo-1509773896068-7fd415d91e2e"
+  },
+  {
+    "id": "n3",
+    "cat": "Alpine twilight",
+    "title": "Alpine twilight",
+    "by": "Night collection",
+    "page": "https://images.unsplash.com/photo-1519681393784-d120267933ba"
+  },
+  {
+    "id": "n6",
+    "cat": "Blue hour",
+    "title": "Blue hour",
+    "by": "Night collection",
+    "page": "https://images.unsplash.com/photo-1511300636408-a63a89df3482"
+  },
+  {
+    "id": "n18",
+    "cat": "The night horizon",
+    "title": "The night horizon",
+    "by": "Night collection",
+    "page": "https://images.unsplash.com/photo-1488866022504-f2584929ca5f"
+  },
+  {
+    "id": "n5",
+    "cat": "Violet dusk",
+    "title": "Violet dusk",
+    "by": "Night collection",
+    "page": "https://images.unsplash.com/photo-1419242902214-272b3f66ee7a"
+  },
+  {
+    "id": "n24",
+    "cat": "Above the ridge",
+    "title": "Above the ridge",
+    "by": "Night collection",
+    "page": "https://images.unsplash.com/photo-1515705576963-95cad62945b6"
+  },
+  {
+    "id": "n23",
+    "cat": "Starlight",
+    "title": "Starlight",
+    "by": "Night collection",
+    "page": "https://images.unsplash.com/photo-1464802686167-b939a6910659"
+  },
+  {
+    "id": "n16",
+    "cat": "The Milky Way",
+    "title": "The Milky Way",
+    "by": "Night collection",
+    "page": "https://images.unsplash.com/photo-1502134249126-9f3755a50d78"
+  },
+  {
+    "id": "n1",
+    "cat": "Deep night",
+    "title": "Deep night",
+    "by": "Night collection",
+    "page": "https://images.unsplash.com/photo-1475274047050-1d0c0975c63e"
+  },
+  {
+    "id": "n12",
+    "cat": "A field of stars",
+    "title": "A field of stars",
+    "by": "Night collection",
+    "page": "https://images.unsplash.com/photo-1506318137071-a8e063b4bec0"
+  }
+]
+export const dayOrder=[57,56,60,54,55,58,59,61,62,63]
+export let order=dayOrder
+export const preview=id=>id===55?'assets/regions/valley.webp':id===54?'assets/regions/river.webp':'assets/field/'+id+'.webp'
 
-export function initCover({$,$$,icon}){
- const scene=$('#scenery'),cover=$('#cover'),strip=$('#strip')
+export function initCover({$,$$}){
+ const scene=$('#scenery'),strip=$('#strip')
  const motion=matchMedia('(prefers-reduced-motion: reduce)')
- const conserve=navigator.connection?.saveData
- let list,current=0,token=0,timer,playing=!motion.matches&&!conserve,visible=true
- const controls=$('#cycle')
- const pause=()=>{
-   clearTimeout(timer)
-   controls.setAttribute('aria-label',playing?'Pause slideshow':'Play slideshow')
-   controls.innerHTML=icon(playing?'pause':'play')
-   if(playing&&visible&&list&&!document.hidden&&!document.querySelector('dialog[open]')){
-     timer=setTimeout(()=>select(current+1,false),10500)
-   }
- }
- function reveal(img,photo){
-   if(scene.lastElementChild?.src===img.src)return
-   const previous=scene.lastElementChild
-   scene.replaceChildren(previous,img)
-   img.alt=''
-   img.dataset.id=photo.id
-   if(motion.matches){previous.remove();return}
-   img.animate([{opacity:0},{opacity:1}],{duration:850,easing:'ease-out'}).onfinish=()=>previous.remove()
- }
- function select(next,manual=true){
-   if(!list)return
+ let list,current=0,token=0,start
+ function select(next){
    current=(next+order.length)%order.length
-   const id=order[current],p=list.find(p=>Number(p.id)===id),seq=++token
-   if(manual)playing=false
-   $('#place').textContent=p.cat
-   $('#credit').textContent=p.by+' · Unsplash ↗'
-   $('#credit').href=p.page
+   const id=order[current],photo=list.find(p=>String(p.id)===String(id)),seq=++token
+   $('#place').textContent=photo.cat
+   $('#credit').textContent=photo.by+' · Unsplash ↗'
+   $('#credit').href=photo.page
    $('#enlarge').dataset.index=current
-   $('#photo-index').textContent='0'+(current+1)+' / 08'
+   $('#photo-index').textContent=String(current+1).padStart(2,'0')+' / 10'
    $$('#strip button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===current)))
-   let done=false
-   const load=(url,full)=>{
+   let finished=false
+   async function load(url,full){
      const img=new Image()
-     img.decoding='async'
+     img.alt=''
      img.src=url
-     img.decode().then(()=>{
-       if(seq!==token||done)return
-       if(full)done=true
-       reveal(img,p)
-     }).catch(()=>{})
+     try{await img.decode()}catch{return}
+     if(seq!==token||finished)return
+     finished=full
+     const prev=scene.lastElementChild
+     if(prev.src===img.src){prev.dataset.id=id;return}
+     const fade=prev.dataset.id!==String(id)&&!motion.matches
+     img.dataset.id=id
+     scene.replaceChildren(prev,img)
+     if(fade)img.animate([{opacity:0},{opacity:1}],{duration:500}).onfinish=()=>prev.remove()
+     else prev.remove()
    }
    load(preview(id),false)
-   if(!conserve||manual)load('assets/uhd/'+id+'.webp',true)
-   pause()
+   if(!navigator.connection?.saveData)load('assets/uhd/'+id+'.webp',true)
  }
- controls.onclick=()=>{playing=!playing;pause()}
- $('#back-photo').onclick=()=>select(current-1)
- $('#next-photo').onclick=()=>select(current+1)
- $('#view-cuts').onclick=()=>{
-   if(location.hash!=='#cutouts')history.pushState(null,'','#cutouts')
-   $('#cutouts').scrollIntoView({behavior:motion.matches?'instant':'smooth'})
- }
- let start
- scene.parentElement.addEventListener('touchstart',e=>{start=e.touches.length===1?e.touches[0]:null},{passive:true})
- scene.parentElement.addEventListener('touchend',e=>{
-   if(!start)return
-   const dx=start.clientX-e.changedTouches[0].clientX,dy=start.clientY-e.changedTouches[0].clientY
-   if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.5)select(current+Math.sign(dx))
-   start=null
- },{passive:true})
- new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;pause()},{threshold:.55}).observe(cover)
- new MutationObserver(pause).observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']})
- motion.addEventListener('change',()=>{if(motion.matches){playing=false;pause()}})
- document.addEventListener('visibilitychange',pause)
- return {
-  language(lang,t){
-   if(lang==='en')$('#question').innerHTML='What do<br>you <em>need?</em>'
-   else $('#question').textContent=t('choose')
-  },
-  load(data){
-   list=data
+ function populate(){
+   strip.replaceChildren()
    order.forEach((id,i)=>{
      const b=document.createElement('button'),img=new Image()
      img.src=preview(id)
-     img.alt=list.find(p=>Number(p.id)===id).cat
+     img.alt=list.find(p=>String(p.id)===String(id)).title
      b.append(img)
      b.onclick=()=>select(i)
      strip.append(b)
    })
-   select(0,false)
-  }
+   select(current)
+ }
+ $('#back-photo').onclick=()=>select(current-1)
+ $('#next-photo').onclick=()=>select(current+1)
+ $('#cover').addEventListener('touchstart',e=>{start=e.touches.length===1?e.touches[0]:null},{passive:true})
+ $('#cover').addEventListener('touchend',e=>{
+   if(!start||!list)return
+   const dx=start.clientX-e.changedTouches[0].clientX,dy=start.clientY-e.changedTouches[0].clientY
+   if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.5)select(current+Math.sign(dx))
+   start=null
+ },{passive:true})
+ return {
+  mode(day){
+   order=day?dayOrder:night.map(p=>p.id)
+   $('#landscape img').src=day?'assets/edition/horizon.webp':preview('n17')
+   if(list)populate()
+   window.dispatchEvent(new Event('relay:mode'))
+  },
+  language(lang,t){
+   if(lang==='en')$('#question').innerHTML='What do<br>you <em>need?</em>'
+   else $('#question').textContent=t('choose')
+  },
+  load(data){list=data.concat(night);populate()}
  }
 }

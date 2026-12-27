@@ -1,4 +1,4 @@
-import {preview} from './cover.js'
+import {preview,order,dayOrder} from './cover.js'
 // Solve the joints in display pixels so that every side of the centre hexagon
 // stays equal even when the viewport changes aspect ratio.
 export function polygons(w,h){
@@ -24,8 +24,8 @@ export function polygons(w,h){
 const frames=[
  [58,56,55,57,'brand',61,60,62,59],
  [59,55],
- [62,61,58,60,56,null,57],
- [57,56,55,58,59,60,61,62]
+ [62,61,58,60],
+ [57,56,55,58,59]
 ]
 const langAction=(t,service)=>t(service==='shelter'?'findShelter':service==='supplies'?'findSupplies':'findTransport')
 const actions=['shelter','supplies','transport']
@@ -56,7 +56,7 @@ export function initCollage({$, $$, t, icon, form, getArea}){
   $('.cuts').append(el)
   return el
  })
- let step=-1,distance=0,queued=false
+ let intro=0,step=-1,distance=0,queued=false
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
  function jump(i){
   if(i>=4){
@@ -67,7 +67,7 @@ export function initCollage({$, $$, t, icon, form, getArea}){
   }
   if(i<0){jump(3);return}
   if(location.hash&&location.hash!=='#cutouts')history.replaceState(null,'','#cutouts')
-  window.scrollTo({top:story.offsetTop-$('header').offsetHeight+distance*i/3,behavior:reduced.matches?'instant':'smooth'})
+  window.scrollTo({top:intro+distance*i/3,behavior:reduced.matches?'instant':'smooth'})
  }
  for(let i=0;i<7;i++){
    const b=document.createElement('button')
@@ -93,7 +93,8 @@ export function initCollage({$, $$, t, icon, form, getArea}){
    root.dataset.step=n
    cuts.forEach((el,i)=>{
      el.getAnimations().forEach(a=>a.cancel())
-     const entry=frames[n][i]
+     const key=frames[n][i]
+     const entry=typeof key==='number'?order[dayOrder.indexOf(key)]:key
      if(!entry){
        if(!el.hidden&&prev!==-1&&!reduced.matches){
          el.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(12px) scale(.96)'}],{duration:240,easing:'ease-in'}).onfinish=()=>{if(!frames[step][i])el.hidden=true}
@@ -105,12 +106,12 @@ export function initCollage({$, $$, t, icon, form, getArea}){
      const isPhoto=typeof entry==='number'
      paper.className='paper piece-'+entry
      if(entry==='brand'){
-       paper.innerHTML='<img src="mark.svg" alt="">'
+       paper.append($('.logo svg').cloneNode(true))
      }else{
        const img=new Image()
        img.alt=''
        img.src=source(entry)
-       if(isPhoto){
+       if(isPhoto||key!==entry){
          // A 4K variant is useful on large displays. Keep small displays on the 900px crop.
          if(matchMedia('(min-width: 1700px), (min-width: 1000px) and (min-resolution: 2dppx)').matches && !navigator.connection?.saveData){
            img.srcset=source(entry)+' 900w, assets/uhd/'+entry+'.webp 3840w'
@@ -118,7 +119,8 @@ export function initCollage({$, $$, t, icon, form, getArea}){
            img.onerror=()=>{img.onerror=null;img.removeAttribute('srcset')}
          }
          const button=document.createElement('button')
-         button.dataset.photo=entry-1
+         if(isPhoto)button.dataset.photo=entry-1
+         else button.onclick=()=>window.dispatchEvent(new CustomEvent('relay:reel',{detail:order.indexOf(entry)}))
          button.setAttribute('aria-label',t('photo')+' '+entry)
          button.append(img)
          paper.append(button)
@@ -132,30 +134,68 @@ export function initCollage({$, $$, t, icon, form, getArea}){
        const wipe=right?'polygon(0 0,0 0,0 100%,0 100%)':'polygon(100% 0,100% 0,100% 100%,100% 100%)'
        const middle=right?'polygon(0 0,85% 0,56% 100%,0 100%)':'polygon(38% 0,100% 0,100% 100%,15% 100%)'
        paper.animate([{clipPath:wipe,opacity:.5},{clipPath:middle,opacity:1,offset:.52},{clipPath:'polygon(0 0,100% 0,100% 100%,0 100%)'}],{duration:590,delay:i*22,fill:'backwards',easing:'cubic-bezier(.19,.65,.25,1)'})
-       paper.querySelector('img').animate([{transform:'scale(1.09)'},{transform:'none'}],{duration:780,easing:'ease-out'})
+       paper.querySelector('img')?.animate([{transform:'scale(1.09)'},{transform:'none'}],{duration:780,easing:'ease-out'})
      }
    })
+   layout()
    $('#counter').textContent='0'+(n+1)
    $$('#ticks button').forEach((b,i)=>b.setAttribute('aria-pressed',String(n===i)))
    $$('.service').forEach((b,i)=>b.classList.toggle('highlight',i===step-1))
    display()
  }
+ // Keep one continuous photo under the mask. At the end each pane
+ // dissolves into its own photograph with the same polygon boundaries.
+ const cover=$('#cover'),scene=$('#scenery'),copy=$('.cover-frame')
+ const grid=$('.main-grid'),bar=$('.storybar')
+ const clamp=n=>Math.max(0,Math.min(1,n))
+ const ease=x=>x*x*(3-2*x)
+ function split(progress){
+   const p=reduced.matches?Number(progress>=.5):progress
+   const fade=clamp(1-p*3), reveal=clamp((p-.73)/.27)
+   cover.style.visibility=p===1?'hidden':'visible'
+   cover.inert=p>.25
+   grid.inert=bar.inert=p<.8
+   copy.style.opacity=fade
+   grid.style.opacity=bar.style.opacity=reveal
+   cover.style.setProperty('--shade',fade)
+   scene.style.opacity=1-reveal
+   if(p===1)return
+   if(!p){scene.style.cssText='';return}
+   const a=cover.getBoundingClientRect(),b=root.getBoundingClientRect()
+   const t=ease(clamp((p-.1)/.83))
+   const width=a.width+(b.width-a.width)*t,height=a.height+(b.height-a.height)*t
+   const gap=Math.min(6,width*.005)*ease(clamp(p*2))
+   const shapes=polygons(width,height)
+   const path=shapes.map(shape=>{
+     const x=shape.reduce((v,q)=>v+q[0],0)/shape.length
+     const y=shape.reduce((v,q)=>v+q[1],0)/shape.length
+     return 'M'+shape.map(([u,v])=>[u+(x-u)*gap*5/width,v+(y-v)*gap*5/height].map(n=>n.toFixed(2)).join(' ')).join('L')+'Z'
+   }).join('')
+   Object.assign(scene.style,{left:(b.left-a.left)*t+'px',top:(b.top-a.top)*t+'px',width:width+'px',height:height+'px',clipPath:'path("'+path+'")'})
+ }
  function update(){
    queued=false
    if(story.closest('[hidden]'))return
    const offset=$('header').offsetHeight-story.getBoundingClientRect().top
-   change(Math.min(3,Math.max(0,Math.round(offset/Math.max(1,distance)*3))))
+   split(clamp(offset/intro))
+   change(Math.min(3,Math.max(0,Math.round((offset-intro)/Math.max(1,distance)*3))))
  }
  function resize(){
    if(story.closest('[hidden]'))return
+   intro=Math.max(450,Math.round(innerHeight*.94))
    distance=Math.round(Math.max(410,window.innerHeight*.75)*3)
-   story.style.height=sticky.offsetHeight+distance+'px'
+   story.style.height=sticky.offsetHeight+intro+distance+'px'
    update()
  }
  const layout=()=>{
   const w=root.clientWidth,h=root.clientHeight
   if(!w||!h)return
-  polygons(w,h).forEach((shape,i)=>geometry(cuts[i],shape,w,h))
+  const shapes=polygons(w,h)
+  const placements=[[0,1,2,3,4,5,6,7,8],[0,1],[0,1,3,6],[0,1,2,3,4]]
+  placements[Math.max(0,step)].forEach((id,i)=>{
+    const shape=shapes[id]
+    geometry(cuts[i],step===2?shape.map(([x,y])=>[w-x,y]).reverse():shape,w,h)
+  })
  }
  new ResizeObserver(layout).observe(root)
  layout()
@@ -174,5 +214,6 @@ export function initCollage({$, $$, t, icon, form, getArea}){
  }
  root.onpointerleave=()=>cross.hidden=true
  resize()
- return {refresh:display}
+ addEventListener('relay:mode',()=>{step=-1;update()})
+ return {refresh:display,start:()=>intro}
 }

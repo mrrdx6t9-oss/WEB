@@ -1,5 +1,5 @@
 import {polygons} from './collage.js'
-import {order,preview} from './cover.js'
+import {order,preview,night} from './cover.js'
 export function initField({$,t}){
  const reel=$('#reel'),layer=$('#reel-photo'),status=$('#reel-status')
 
@@ -49,7 +49,8 @@ export function initField({$,t}){
   }catch{if(token===task)status.textContent=t('preview')}
  }
  return list=>{
-  records=list
+  records=list.concat(night)
+  window.addEventListener("relay:reel",e=>{reel.showModal();show(e.detail)})
   $('#enlarge').onclick=()=>{reel.showModal();show(Number($('#enlarge').dataset.index)||0)}
   $('#open-reel').disabled=false
   $('#open-reel').onclick=()=>{reel.showModal();show(0)}

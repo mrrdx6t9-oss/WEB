@@ -17,7 +17,7 @@ const english=Object.fromEntries($$('[data-t]').map(n=>[n.dataset.t,n.textConten
 let lang='en', day=true
 const t=k=>labels[lang]?.[k]??words[lang]?.[k]??labels.en[k]??words.en[k]??english[k]
 function sky(reset=true){
-  $('#celestial').innerHTML=icon(day?'sun':'moon')
+  $('#celestial').className='orb'
   $('#sky-theme i').innerHTML=icon(day?'moon':'sun')
   $('#sky-hint').textContent=t(day?'place':'nightPlace')
   if(reset)$('#landscape').classList.remove('placed')
@@ -25,7 +25,9 @@ function sky(reset=true){
 function theme(value){
   day=value
   document.body.classList.toggle('day',day)
-  $('#theme').innerHTML=icon(day?'moon':'sun')
+  $('#theme').innerHTML='<span class="orb"></span>'
+  cover.mode(day)
+  $('#theme').setAttribute('aria-label',day?'Switch to night':'Switch to day')
   $('#theme').setAttribute('aria-pressed',String(day))
   $('meta[name=theme-color]').content=day?'#f7f6f1':'#161a19'
   sky()
@@ -50,14 +52,27 @@ function language(v){
   $('#lang').value=lang
   $('#lang-code').textContent=lang.toUpperCase()
   $$('[data-t]').forEach(el=>el.textContent=t(el.dataset.t))
-  $$('.location-photo').forEach(el=>el.setAttribute('aria-label',t('photo')+' · '+sites[el.dataset.area].name))
   cover.language(lang,t)
   atlas.refresh()
   collage.refresh()
   sky(false)
+  menuLabel()
 }
 language(read('lang'))
 $('#lang').onchange=e=>{language(e.target.value);write('lang',lang)}
+const menu=$('#menu'), nav=$('#nav')
+function toggle(open){
+  nav.hidden=!open
+  menu.setAttribute('aria-expanded',String(open))
+}
+menu.onclick=()=>toggle(nav.hidden)
+document.addEventListener('click',e=>{if(!menu.contains(e.target))toggle(false)})
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!nav.hidden){toggle(false);menu.focus()}})
+document.addEventListener('focusin',e=>{if(!e.target.closest('.navigator'))toggle(false)})
+function menuLabel(){
+ const current=$('#nav a[aria-current]') || $('#nav a')
+ $('#menu span').textContent=current.textContent
+}
 let column='home'
 const motion=matchMedia('(prefers-reduced-motion: reduce)')
 function go(hash,initial=false){
@@ -70,18 +85,18 @@ function go(hash,initial=false){
     if(el.dataset.view===column)el.setAttribute('aria-current','page')
     else el.removeAttribute('aria-current')
   })
-  $('nav').style.setProperty('--tab',['home','map','about'].indexOf(column))
+  menuLabel()
   let target=['journal','sky','assistant','about','how','buildings','spaces','map'].includes(key)?document.getElementById(key):null
   if(key==='cutouts')target=$('#cutouts')
   if(next==='map'&&!target)target=$('#map')
-  const top=target?target.getBoundingClientRect().top+window.scrollY-$('header').offsetHeight:0
+  const top=key==='cutouts'?collage.start():target?target.getBoundingClientRect().top+window.scrollY-$('header').offsetHeight:0
   window.scrollTo({top,behavior:changed||initial||motion.matches?'instant':'smooth'})
   if(changed&&!motion.matches)$('[data-column="'+next+'"]').animate([{opacity:.35,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:330,easing:'ease-out'})
   if(key==='services')$('#quick .service').focus({preventScroll:true})
   refreshShortcut()
 }
 function refreshShortcut(){
-  document.body.classList.toggle('scenic',column==='home'&&window.scrollY<=4)
+  document.body.classList.toggle('scenic',column==='home'&&window.scrollY<innerHeight*.38)
   $('.return-services').hidden=column!=='home'||$('#cutouts').getBoundingClientRect().bottom>innerHeight*.58
 }
 window.addEventListener('resize',refreshShortcut)
@@ -114,22 +129,21 @@ function form(input){
   }
 }
 $$('[data-plan]').forEach(b=>b.onclick=()=>form({area:atlas.area(),people:4,needs:b.dataset.plan==='all'?services:[b.dataset.plan],stepFree:false}))
-function review(input,chosen=0,saved=false,beds=""){
+function review(input,chosen=0,saved=false){
   const result=match(input)
   if(!result.ok)return
   const options=[result.best,...result.other], hub=options[chosen]
   const area=sites[input.area].name+' · '+input.people+' '+(lang==='en'?(input.people===1?'person':'people'):t('people'))
-  const bedLine=beds?' · '+t('selected')+' '+beds:''
   const lines=hub.lines.map(l=>'<div class="row"><span>'+t(l.key)+'</span><strong>'+l.covered+' / '+input.people+'</strong><small>'+(l.missing?l.missing+' '+t('short'):t('covered'))+'</small></div>').join('')
   panel(saved?t('ready'):(hub.complete?t('full'):t('partial')),
-    '<p>'+area+bedLine+'</p><div class="hub"><strong>'+hub.hub+'</strong><small>'+t(hub.stepFree?'accessible':'stairs')+'</small></div><p>'+t('unit')+'</p><div class="results">'+lines+'</div><p>'+t('warning')+'</p>'+
-    (!beds&&!saved&&options.length>1?'<button class="back" id="alternate">'+t('view')+' '+options[1-chosen].hub+'</button>':'')+
+    '<p>'+area+'</p><div class="hub"><strong>'+hub.hub+'</strong><small>'+t(hub.stepFree?'accessible':'stairs')+'</small></div><p>'+t('unit')+'</p><div class="results">'+lines+'</div><p>'+t('warning')+'</p>'+
+    (!saved&&options.length>1?'<button class="back" id="alternate">'+t('view')+' '+options[1-chosen].hub+'</button>':'')+
     '<button class="primary" id="save">'+t(saved?'download':'confirm')+'</button><button class="back" id="edit">'+t('edit')+'</button>')
   $('#edit').onclick=()=>form(input)
   if($('#alternate'))$('#alternate').onclick=()=>review(input,1-chosen)
   $('#save').onclick=()=>{
-    if(!saved){review(input,chosen,true,beds);return}
-    const content=['RELAY — SIMULATION ONLY',t('warning'),area+bedLine,hub.hub,t(hub.stepFree?'accessible':'stairs'),t('unit'),...hub.lines.map(l=>t(l.key)+' '+l.covered+'/'+input.people+' · '+l.missing+' '+t('short'))].join('\n')
+    if(!saved){review(input,chosen,true);return}
+    const content=['RELAY — SIMULATION ONLY',t('warning'),area,hub.hub,t(hub.stepFree?'accessible':'stairs'),t('unit'),...hub.lines.map(l=>t(l.key)+' '+l.covered+'/'+input.people+' · '+l.missing+' '+t('short'))].join('\n')
     const a=document.createElement('a')
     a.href=URL.createObjectURL(new Blob([content],{type:'text/plain;charset=utf-8'}))
     a.download='RELAY-practice-plan.txt'
@@ -252,12 +266,6 @@ fetch('photos.json').then(r=>r.json()).then(list=>{
   photos=list
   connectField(list)
   cover.load(list)
-  $$('.location-photo').forEach(b=>{
-    const index=photos.findIndex(p=>p.area===b.dataset.area)
-    if(index<0)return
-    b.dataset.photo=index
-    b.hidden=false
-  })
   filter('all')
 }).catch(()=>{
   gallery.textContent='Photos unavailable. Reload to retry.'
