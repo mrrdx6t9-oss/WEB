@@ -1,78 +1,78 @@
 export const night=[
   {
     "id": "n17",
-    "cat": "Reflections at midnight",
-    "title": "Reflections at midnight",
-    "by": "Night collection",
-    "page": "https://images.unsplash.com/photo-1509773896068-7fd415d91e2e"
+    "cat": "Village in the mist",
+    "title": "Village in the mist",
+    "by": "Marco Grosso",
+    "page": "https://unsplash.com/photos/hillside-village-with-church-steeple-at-dusk-RsshBkp2L4k"
   },
   {
     "id": "n3",
-    "cat": "Alpine twilight",
-    "title": "Alpine twilight",
-    "by": "Night collection",
-    "page": "https://images.unsplash.com/photo-1519681393784-d120267933ba"
-  },
-  {
-    "id": "n6",
-    "cat": "Blue hour",
-    "title": "Blue hour",
-    "by": "Night collection",
-    "page": "https://images.unsplash.com/photo-1511300636408-a63a89df3482"
-  },
-  {
-    "id": "n18",
-    "cat": "The night horizon",
-    "title": "The night horizon",
-    "by": "Night collection",
-    "page": "https://images.unsplash.com/photo-1488866022504-f2584929ca5f"
+    "cat": "Blue hour in the valley",
+    "title": "Blue hour in the valley",
+    "by": "Felix Rottmann",
+    "page": "https://unsplash.com/photos/a-small-village-nestled-in-a-mountain-valley-at-dusk-BaFoAsawNcI"
   },
   {
     "id": "n5",
-    "cat": "Violet dusk",
-    "title": "Violet dusk",
-    "by": "Night collection",
-    "page": "https://images.unsplash.com/photo-1419242902214-272b3f66ee7a"
+    "cat": "Harbour lights",
+    "title": "Harbour lights",
+    "by": "Nick Russill",
+    "page": "https://unsplash.com/photos/coastal-village-lights-reflected-on-dark-water-at-night-bMM0t1-5YTY"
   },
   {
-    "id": "n24",
-    "cat": "Above the ridge",
-    "title": "Above the ridge",
-    "by": "Night collection",
-    "page": "https://images.unsplash.com/photo-1515705576963-95cad62945b6"
-  },
-  {
-    "id": "n23",
-    "cat": "Starlight",
-    "title": "Starlight",
-    "by": "Night collection",
-    "page": "https://images.unsplash.com/photo-1464802686167-b939a6910659"
-  },
-  {
-    "id": "n16",
-    "cat": "The Milky Way",
-    "title": "The Milky Way",
-    "by": "Night collection",
-    "page": "https://images.unsplash.com/photo-1502134249126-9f3755a50d78"
+    "id": "n6",
+    "cat": "Snowbound village",
+    "title": "Snowbound village",
+    "by": "Livia",
+    "page": "https://unsplash.com/photos/snow-covered-village-lights-up-at-dusk-in-mountains-mjE1VxiGc-Y"
   },
   {
     "id": "n1",
-    "cat": "Deep night",
-    "title": "Deep night",
-    "by": "Night collection",
-    "page": "https://images.unsplash.com/photo-1475274047050-1d0c0975c63e"
+    "cat": "Lights on the mountainside",
+    "title": "Lights on the mountainside",
+    "by": "Gabriel Francesco",
+    "page": "https://unsplash.com/photos/mountain-silhouette-above-glowing-town-868tTp9ux8s"
   },
   {
     "id": "n12",
-    "cat": "A field of stars",
-    "title": "A field of stars",
-    "by": "Night collection",
-    "page": "https://images.unsplash.com/photo-1506318137071-a8e063b4bec0"
+    "cat": "Quiet rooftops",
+    "title": "Quiet rooftops",
+    "by": "Achim Ruhnau",
+    "page": "https://unsplash.com/photos/a-view-of-a-village-at-night-with-a-full-moon-in-the-sky-NPUVGPWhER0"
+  },
+  {
+    "id": "n16",
+    "cat": "Lanterns in the fog",
+    "title": "Lanterns in the fog",
+    "by": "Harry Le",
+    "page": "https://unsplash.com/photos/town-lights-glowing-through-fog-at-night-SzOOfSx9IRE"
+  },
+  {
+    "id": "n18",
+    "cat": "At the foot of the mountain",
+    "title": "At the foot of the mountain",
+    "by": "Mark",
+    "page": "https://unsplash.com/photos/snowy-village-nestled-in-mountains-at-twilight-with-glowing-lights-0gCf-D3JULA"
+  },
+  {
+    "id": "n23",
+    "cat": "Streets from above",
+    "title": "Streets from above",
+    "by": "Azim Khan Ronnie",
+    "page": "https://unsplash.com/photos/illuminated-town-streets-at-night-YuvCnB9scbI"
+  },
+  {
+    "id": "n24",
+    "cat": "Village at twilight",
+    "title": "Village at twilight",
+    "by": "Sajjad Hyder",
+    "page": "https://unsplash.com/photos/a-night-view-of-a-village-with-mountains-in-the-background-ZmZtahXqcjE"
   }
 ]
 export const dayOrder=[57,56,60,54,55,58,59,61,62,63]
 export let order=dayOrder
-export const preview=id=>id===55?'assets/regions/valley.webp':id===54?'assets/regions/river.webp':'assets/field/'+id+'.webp'
+export const preview=id=>id===55?'assets/regions/valley.webp':'assets/field/'+id+'.webp'
 
 export function initCover({$,$$}){
  const scene=$('#scenery'),strip=$('#strip')
@@ -130,7 +130,6 @@ export function initCover({$,$$}){
  return {
   mode(day){
    order=day?dayOrder:night.map(p=>p.id)
-   $('#landscape img').src=day?'assets/edition/horizon.webp':preview('n17')
    if(list)populate()
    window.dispatchEvent(new Event('relay:mode'))
   },

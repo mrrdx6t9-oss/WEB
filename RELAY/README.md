@@ -30,10 +30,10 @@ The browser runtime is the [Open Agentic Web reference implementation](https://g
 
 ## Images and licensing
 
-[photos.json](photos.json) lists the individual photographer, source page, license, original URL, file size and pixel dimensions of all 63 photographs. The 52 Wikimedia Commons files have locally resized WebP previews in assets/field. The previews retain the applicable source licenses. The eight additional images in assets/field and the three regional previews in assets/regions use the [Unsplash License](https://unsplash.com/license).
+[photos.json](photos.json) lists the active journal photographs with attribution and source dimensions. [Sky credits](sky-credits.json) lists the Unsplash photographers for the village collection, solar and lunar crops and riverbank. Local WebP derivatives keep the original license.
 
 - [Maitheli Maitra, Sundarbans](https://unsplash.com/photos/green-trees-on-green-grass-field-during-daytime-nZ2cEh8Qzcg)
-- [Amit Chowdhury, Sylhet](https://unsplash.com/photos/person-riding-on-boat-on-river-during-daytime-MfALV-gFEFk)
+- The Bangladesh map thumbnail uses journal image 59, taken in Nilphamari by Farhan Reza. Credits for unused previews remain in [original credits](assets/field/original-credits.json).
 - [Sebastian Pena Lambarri, Dudh Koshi](https://unsplash.com/photos/flowing-body-of-water-near-trees-RtlYGOJUo60)
 
 The journal's 4K designation applies to the source photographs, each at least 3840 × 2160. A full-resolution request connects to the image host only when the visitor chooses it. If the original cannot load, the local preview remains visible. The six generated images in assets/edition show a fictional volunteer, a relief handover, a newspaper detail, two practice facilities and a riverbank illustration. They are separate from the credited journal photographs, as are the original generated scenes in assets. The vector map uses Natural Earth country boundaries via world-atlas. Typefaces are Manrope, Instrument Serif, DM Sans and IBM Plex Mono. Icon paths are from Phosphor. See assets for the font, icon and map licenses.
@@ -44,6 +44,6 @@ Run `node scripts/build-preview.mjs ../relay-preview` with a new destination and
 
 ## Photo motion and example
 
-Home opens with eight river and floodplain landscapes. The photo strip, arrow buttons and swipe gestures all select a scene. Pause and resume the slideshow using the playback control. Automatic playback is off by default with reduced motion or data saving enabled. View cutouts opens the interlocking collage. The central hexagon is constructed in screen pixels and remains regular at different aspect ratios. The expand button shows the chosen image at full size. Use the arrow keys, buttons or swipe to navigate. The Cutouts switch toggles geometric masks. This view uses eight local 3840 × 2160 WebP crops of Unsplash photographs 55–62. The journal retains links to the uncropped originals. Large displays can use these local files in the collage. Small screens get smaller previews first. No 3D renderer is required.
+Home has ten day and ten night scenes. Scroll to split a scene into cutouts, or expand the gallery and navigate with arrows or swipes. In the sky section, drag, tap or use arrow keys to move along the arc. The ten daylight frames use a single river photograph with simulated colour changes. The starry village uses a separate photograph. Times are illustrative.
 
 In About, select How it works and try the group of six in Sylhet. Compare hubs with step-free access enabled. River School has enough beds, but the group lacks one kit and six transport seats. The form allows changing the inputs before any plan is saved.

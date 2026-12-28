@@ -22,7 +22,7 @@ export function polygons(w,h){
  ]
 }
 const frames=[
- [58,56,55,57,'brand',61,60,62,59],
+ [58,56,55,57,63,61,60,62,59],
  [59,55],
  [62,61,58,60],
  [57,56,55,58,59]
@@ -105,9 +105,7 @@ export function initCollage({$, $$, t, icon, form, getArea}){
      const paper=document.createElement('div')
      const isPhoto=typeof entry==='number'
      paper.className='paper piece-'+entry
-     if(entry==='brand'){
-       paper.append($('.logo svg').cloneNode(true))
-     }else{
+     {
        const img=new Image()
        img.alt=''
        img.src=source(entry)

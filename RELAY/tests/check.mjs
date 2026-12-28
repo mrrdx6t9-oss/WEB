@@ -46,7 +46,7 @@ assert.deepEqual(actions(registerActions).map(a=>a.name),['read_hubs','compare_h
 assert.deepEqual(actions(bridge).map(a=>[a.name,a.effect]),[['read_hubs','read'],['compare_hubs','read']])
 const root=new URL('../',import.meta.url)
 const list=JSON.parse(readFileSync(new URL('photos.json',root)))
-assert.equal(list.length,63)
+assert.equal(list.length,29)
 assert.equal(new Set(list.map(p=>p.src)).size,list.length)
 for(const p of list){
   assert(p.w>=3840&&p.h>=2160&&p.by&&p.license&&p.bytes>0)
@@ -79,3 +79,10 @@ for(const [width,height] of [[290,148],[354,238],[824,530],[927,621],[1250,810],
  assert(Math.abs(width*height-area)<1e-5)
 }
 console.log('Verified regular centre hexagon, tile areas and landscape list.')
+for(const key of [...Array(10).keys(),'night']){
+ const bytes=readFileSync(new URL('assets/sky/'+key+'.webp',root))
+ assert.equal(bytes.readUInt16LE(26)&0x3fff,3840)
+ assert.equal(bytes.readUInt16LE(28)&0x3fff,2160)
+}
+for(const id of order)assert(list.some(p=>Number(p.id)===id))
+console.log('Checked ten daylight frames, the night scene and gallery links.')

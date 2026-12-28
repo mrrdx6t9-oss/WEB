@@ -1,0 +1,57 @@
+/* Clear centre, narrow specular edges and a soft contact shadow. */
+@media not all and (prefers-reduced-transparency:reduce) {
+ #cover #quick :is(.primary,.service),#cover .crystal,.scenic header :is(#menu,.ask,#theme),.glass,.outline,.lens{
+  background:linear-gradient(155deg,#ffffff14,transparent 28% 74%,#ffffff09);
+  border:1px solid #ffffff32;
+  box-shadow:0 7px 5px -2px #0004,0 13px 25px -11px #010d2188,inset 1px 1.5px 1px #ffffffe0,inset -1px -1px 1px #ffffff96,inset -3px -4px 7px #ffffff24,inset 2px 3px 5px #06162730;
+  -webkit-backdrop-filter:blur(4.25px) saturate(124%);
+  backdrop-filter:blur(4.25px) saturate(124%);
+ }
+ #cover #quick :is(.primary,.service),#cover .crystal,.scenic header :is(#menu,.ask,#theme){
+  text-shadow:0 1px 5px #000a;
+  backdrop-filter:url("#water") blur(4.25px) saturate(124%) brightness(.84)
+ }
+ #cover #quick :is(.primary,.service):hover,#cover .crystal:hover,.scenic header #menu:hover{border-color:#fffd}
+}
+#sky{padding-block:clamp(32px,4vw,75px)}
+#sky #landscape{aspect-ratio:16/9;max-height:69svh;background:#142339;border-radius:22px;cursor:crosshair;touch-action:pan-y;container-type:size}
+#sky #landscape img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 38%;animation:none;filter:none}
+body:not(.day) #sky #landscape img{object-position:50% bottom}
+#sky #landscape #celestial,#theme .orb{
+ background:url(assets/sky/moon.webp) center/104% no-repeat;
+ border-radius:50%;box-shadow:0 0 3px #fff9,0 0 18px #bddaff50,0 0 52px #a8caff38
+}
+#sky #landscape #celestial{z-index:2;width:clamp(15px,2.35cqw,39px);height:auto;aspect-ratio:1;transition:left .46s ease,top .46s ease;filter:none}
+body.day #sky #landscape #celestial,body.day #theme .orb{
+ background:url(assets/sky/sun.webp) center/110%;box-shadow:0 0 5px 2px #fffcd6,0 0 18px 6px #ffdf86cc,0 0 45px 16px #ffba5970
+}
+body.day #sky #landscape #celestial{width:clamp(11px,1.65cqw,30px)}
+#sky-light{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at var(--cx) var(--cy),#acd6ff24,transparent 17%);mix-blend-mode:screen}
+.day #sky-light{background:radial-gradient(circle at var(--cx) var(--cy),#fff 0%,#ffcb74ad 3%,#ff93374d 12%,transparent 33%);opacity:calc(.45 + var(--warm)*.6)}
+.sky-bar{display:flex;align-items:center;gap:3vw;margin:22px 0 0}
+#sky-time{font:clamp(26px,3vw,52px)/1.15 'Instrument Serif',serif;min-width:6em}
+#sky .sky-bar #sky-hint{position:static;color:var(--soft);font-size:14px;font-weight:400}
+#hours{flex:1;min-width:80px;accent-color:var(--accent);cursor:ew-resize;padding:0;height:32px}
+@media(max-width:700px){
+ #sky #landscape{aspect-ratio:1/1.06;border-radius:15px}
+ .sky-bar{flex-wrap:wrap;gap:6px 14px;margin-top:12px}
+ #sky-hint{flex-basis:100%}
+ #sky .row{gap:12px}
+ #sky-theme{font-size:12px;padding:8px 12px}
+}
+@media(prefers-reduced-motion:reduce){#sky #landscape #celestial{transition:none}}
+#sky-time{font-family:Instrument,serif;font-style:italic;min-width:5.1em}
+#hours{
+ --track:linear-gradient(90deg,#bb7880,#f9bc6c 17%,#7ec6de 35%,#3783bc 50%,#ecc67e 74%,#e8794f 87%,#61528d);
+ appearance:none;border:0;border-radius:6px;box-shadow:none;background:var(--track) center/100% 5px no-repeat
+}
+body:not(.day) #hours{--track:linear-gradient(90deg,#56648d,#c9eaff,#56648d)}
+#hours::-webkit-slider-thumb{appearance:none;width:17px;height:17px;border-radius:50%;background:var(--ink);border:3px solid var(--paper);box-shadow:0 1px 5px #0005}
+#hours::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:var(--ink);border:3px solid var(--paper);box-shadow:0 1px 5px #0005}
+#hours:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+#sky .continue{margin-top:20px}
+.return-services.glass{backdrop-filter:blur(9px) brightness(.44);-webkit-backdrop-filter:blur(9px) brightness(.44)}
+.return-services.glass i{color:white}
+@media(min-width:701px){.sky-bar{padding-right:135px}}
+@media(max-width:700px){#sky .sky-bar #sky-hint{padding-right:95px}}
+@media(forced-colors:active){#hours{appearance:auto}}

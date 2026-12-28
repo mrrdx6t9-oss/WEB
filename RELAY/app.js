@@ -1,3 +1,4 @@
+import {initSky} from './sky.js'
 import {initCover} from './cover.js'
 import {initField} from './field.js'
 import {services,sites,match} from './planner.js'
@@ -16,11 +17,11 @@ const write=(k,v)=>{try{localStorage.setItem('relay-'+k,v)}catch{}}
 const english=Object.fromEntries($$('[data-t]').map(n=>[n.dataset.t,n.textContent]))
 let lang='en', day=true
 const t=k=>labels[lang]?.[k]??words[lang]?.[k]??labels.en[k]??words.en[k]??english[k]
-function sky(reset=true){
-  $('#celestial').className='orb'
+const renderSky=initSky()
+function sky(){
   $('#sky-theme i').innerHTML=icon(day?'moon':'sun')
   $('#sky-hint').textContent=t(day?'place':'nightPlace')
-  if(reset)$('#landscape').classList.remove('placed')
+  renderSky(day,lang)
 }
 function theme(value){
   day=value
@@ -34,16 +35,6 @@ function theme(value){
 }
 theme(read('mode')!=='night')
 $('#theme').onclick=$('#sky-theme').onclick=()=>{theme(!day);write('mode',day?'day':'night')}
-const landscape=$('#landscape')
-function place(e){
-  const box=landscape.getBoundingClientRect()
-  const x=e.type==='click'&&!e.detail?65:100*(e.clientX-box.left)/box.width
-  const y=e.type==='click'&&!e.detail?30:100*(e.clientY-box.top)/box.height
-  landscape.style.setProperty('--cx',Math.max(10,Math.min(x,90))+'%')
-  landscape.style.setProperty('--cy',Math.max(14,Math.min(y,57))+'%')
-}
-landscape.onpointermove=e=>{if(!landscape.classList.contains('placed'))place(e)}
-landscape.onclick=e=>{place(e);landscape.classList.add('placed')}
 const atlas=initMap({$, $$, t, icon, review})
 const collage=initCollage({$, $$, t, icon, form, getArea:atlas.area})
 function language(v){
@@ -55,7 +46,7 @@ function language(v){
   cover.language(lang,t)
   atlas.refresh()
   collage.refresh()
-  sky(false)
+  sky()
   menuLabel()
 }
 language(read('lang'))
@@ -162,7 +153,7 @@ function more(){
   const fragment=document.createDocumentFragment()
   selection.slice(shown,shown+9).forEach(p=>{
     const b=document.createElement('button')
-    b.dataset.photo=photos.indexOf(p)
+    b.dataset.photo=Number(p.id)-1
     b.innerHTML='<picture><img loading="lazy" decoding="async" alt=""></picture><small></small>'
     b.querySelector('img').src=thumbnail(p)
     b.querySelector('img').alt=p.title
@@ -255,7 +246,7 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('[data-photo]')
   if(!b||!photos.length)return
   sequence=gallery.contains(b)?selection:photos
-  show(sequence.indexOf(photos[Number(b.dataset.photo)]))
+  show(sequence.indexOf(photos.find(p=>Number(p.id)===Number(b.dataset.photo)+1)))
 })
 $('#more').onclick=()=>{
   const start=shown

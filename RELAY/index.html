@@ -14,6 +14,7 @@
 <script type="module" src="app.js"></script>
 <script type="module" src="assistant.js"></script>
 <link rel="stylesheet" href="light.css">
+<link rel="stylesheet" href="optics.css">
 </head>
 <body class="day scenic">
 <svg width="0" height="0" style="position:absolute;width:0;height:0" aria-hidden="true">
@@ -98,14 +99,15 @@
  <section class="frame panel" id="sky">
   <div class="row"><div class="eyebrow"><span>05</span><span data-t="riverbank">On the riverbank</span></div><button class="outline" id="sky-theme"><i data-i="moon"></i><span data-t="changeTime">Switch day / night</span></button></div>
   <button id="landscape" aria-label="Place the sun or moon">
-   <img src="assets/edition/horizon.webp" loading="lazy" alt="">
-   <span id="celestial"></span><span id="sky-hint" data-t="place">Click the sky to place the sun.</span>
+   <img src="assets/sky/3.webp" loading="lazy" alt="">
+   <span id="celestial"></span><span id="sky-light"></span>
   </button>
+  <div class="sky-bar"><output id="sky-time" for="hours"></output><input type="range" id="hours" min="0" max="9" value="3"><span id="sky-hint" data-t="place">Click the sky to place the sun.</span></div>
   <a href="#journal" class="continue"><span data-t="journal">Field journal</span><i data-i="arrowDown"></i></a>
  </section>
  <section id="journal" class="frame chapter">
   <div class="eyebrow"><span>06</span><span data-t="journal">Field journal</span></div>
-  <div class="row"><h2 data-t="lens">After the water rises.</h2><span class="number">63 / 4K+</span></div>
+  <div class="row"><h2 data-t="lens">After the water rises.</h2><span class="number">29 / 4K+</span></div>
   <p data-t="journalnote">Explore the regions and flood response in South Asia. Select a photo to see its credits or load the full resolution.</p>
   <div id="filters" role="group" aria-label="Filter photos by country">
     <button data-country="all" aria-pressed="true" data-t="allPhotos">All photos</button>
@@ -153,8 +155,8 @@
   <div class="case-actions"><button class="primary" data-plan="all"><span data-t="start">Build a plan</span><i data-i="arrow"></i></button>
   <button class="outline" id="example"><i data-i="people"></i><span data-t="example">Try a group of six in Sylhet</span></button></div>
   <footer>
-    <p data-t="credits">The shelters and inventories are simulated. The opening photographs come from Unsplash. All 63 journal photos are credited individually.</p>
-    <div class="links"><a href="#journal" data-t="journal">Field journal</a><a href="agent-manifest.json">Agent manifest ↗</a><a href="relay.network.json">Network JSON ↗</a><a href="photos.json">Photo credits ↗</a><a href="#home" data-t="home">Home</a></div>
+    <p data-t="credits">The shelters and inventories are simulated. The opening photographs come from Unsplash. All journal photos are credited individually.</p>
+    <div class="links"><a href="#journal" data-t="journal">Field journal</a><a href="agent-manifest.json">Agent manifest ↗</a><a href="relay.network.json">Network JSON ↗</a><a href="sky-credits.json">Sky credits ↗</a><a href="photos.json">Photo credits ↗</a><a href="#home" data-t="home">Home</a></div>
   </footer>
  </section>
 </div>
