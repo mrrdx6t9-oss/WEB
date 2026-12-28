@@ -55,3 +55,25 @@ body:not(.day) #hours{--track:linear-gradient(90deg,#56648d,#c9eaff,#56648d)}
 @media(min-width:701px){.sky-bar{padding-right:135px}}
 @media(max-width:700px){#sky .sky-bar #sky-hint{padding-right:95px}}
 @media(forced-colors:active){#hours{appearance:auto}}
+
+/* Preserve enough sky above the ridge when a wide viewport crops the photo. */
+body:not(.day) #sky #landscape{max-height:max(69svh,min(40vw,760px))}
+body:not(.day) #sky #landscape #celestial{
+ width:clamp(8px,1.12cqw,19px);
+ background:linear-gradient(#fffdf0cc,#f3f5ffcc),url(assets/sky/moon.webp) center/108%;
+ filter:blur(.45px);
+ box-shadow:0 0 3px #f1f7ffb3,0 0 .6em .08em #d8e6ff47,0 0 1.8em .36em #b3ceff21;
+ font-size:clamp(8px,1.12cqw,19px)
+}
+body:not(.day) #sky-light,#sky #landscape.changing-sky :is(#celestial,#sky-light){visibility:hidden}
+/* Only the fixed shortcut shown below the four scenes on the light page. */
+@media (forced-colors:none){
+ body.day .return-services.glass:not([hidden]){
+  background:rgba(250,249,244,.94)!important;
+  color:#07182f!important;
+  border:1px solid #07182f50;
+  box-shadow:inset 0 1px 2px white,0 4px 14px #07182f29;
+  backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)
+ }
+ body.day .return-services.glass i{color:currentColor}
+}

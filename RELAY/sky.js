@@ -8,10 +8,13 @@ export function initSky(){
  const view=document.querySelector('#landscape'),range=document.querySelector('#hours'),out=document.querySelector('#sky-time')
  let day=true,lang='en',ticket=0,active='3',stops=[6,3],drag=null
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+ // Keep the whole lunar path over the open valley, including the widest crop.
+ const arc=()=>day ? {start:.09,span:.69} : {start:.12,span:.52}
  function paint(){
   const i=stops[+day],u=i/9,key=day?String(i):'night'
-  const x=day?9+69*u:10+66*u
-  const y=day?40-30*Math.sin(Math.PI*u):39-26*Math.sin(Math.PI*u)
+  const {start,span}=arc()
+  const x=100*(start+span*u)
+  const y=day?40-30*Math.sin(Math.PI*u):29-16*Math.sin(Math.PI*u)
   view.style.setProperty('--cx',x+'%')
   view.style.setProperty('--cy',y+'%')
   view.style.setProperty('--warm',Math.abs(u-.5)*1.8)
@@ -22,6 +25,7 @@ export function initSky(){
   const label=document.querySelector('#sky-theme span').textContent
   range.setAttribute('aria-label',name+' · '+label)
   view.setAttribute('aria-label',name+' · '+document.querySelector('#sky-hint').textContent)
+  view.classList.toggle("changing-sky",(active==="night")===day)
   const seq=++ticket
   if(active===key)return
   const next=new Image()
@@ -30,6 +34,7 @@ export function initSky(){
   next.decode().then(()=>{
    if(seq!==ticket)return
    active=key
+   view.classList.remove("changing-sky")
    const last=view.querySelector('img:last-of-type')
    for(const old of view.querySelectorAll('img'))if(old!==last)old.remove()
    last.after(next)
@@ -40,7 +45,8 @@ export function initSky(){
  function move(i){stops[+day]=Math.max(0,Math.min(9,i));paint()}
  function place(e){
   const box=view.getBoundingClientRect()
-  const i=Math.round(((e.clientX-box.left)/box.width-(day ? .09:.10))*9/(day ? .69:.66))
+  const {start,span}=arc()
+  const i=Math.round(((e.clientX-box.left)/box.width-start)*9/span)
   if(i!==stops[+day])move(i)
  }
  view.onpointerdown=e=>{if(e.button===0){drag=e.pointerId;view.setPointerCapture(drag);place(e)}}
@@ -51,5 +57,14 @@ export function initSky(){
   if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();move(stops[+day]+(e.key==='ArrowLeft'?-1:1))}
  }
  range.oninput=()=>move(+range.value)
- return (mode,language)=>{day=mode;lang=language;paint()}
+ return (mode,language)=>{
+  if(day!==mode){
+   const orb=view.querySelector('#celestial')
+   orb.style.transition='none'
+   day=mode
+   lang=language
+   paint()
+   requestAnimationFrame(()=>requestAnimationFrame(()=>orb.style.removeProperty('transition')))
+  }else{lang=language;paint()}
+ }
 }
