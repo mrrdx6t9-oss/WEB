@@ -6,7 +6,7 @@ A browser-based flood relief exercise for families and volunteers. All hub names
 
 Choose Shelter, Supplies, Transport or all three on the opening screen. Try six people in Sylhet with all services and step-free access. The group can stay at River School in the simulation, but one kit and six transport seats are missing. Change the requirements to see the alternatives. Confirm and download a text copy of the practice plan.
 
-The planner works without sign-in or a model key. The language and day/night controls remember preferences locally. Optional AI chat uses the browser runtime and the visitor's selected provider. Use fictional details only. No server-side model credentials are bundled.
+The planner works without sign-in or a model key. The language and day/night controls remember preferences locally. On preview, Ask Relay uses Grok through a server function. The optional browser runtime is under Other AI providers. Use fictional details only. No server-side model credentials are bundled.
 
 ## Following the sketch
 
@@ -47,3 +47,11 @@ Run `node scripts/build-preview.mjs ../relay-preview` with a new destination and
 Home has ten day and ten night scenes. Scroll to split a scene into cutouts, or expand the gallery and navigate with arrows or swipes. In the sky section, drag, tap or use arrow keys to move along the arc. The ten daylight frames use a single river photograph with simulated colour changes. The starry village uses a separate photograph. Times are illustrative.
 
 In About, select How it works and try the group of six in Sylhet. Compare hubs with step-free access enabled. River School has enough beds, but the group lacks one kit and six transport seats. The form allows changing the inputs before any plan is saved.
+
+## Grok preview
+
+Set XAI_API_KEY in the Vercel preview environment for preview/relay. XAI_MODEL can override the default grok-4.7. Redeploy after changing environment variables. The local static server has no API. Run npm test for offline handler and planner checks.
+
+Ask Relay sends up to three previous exchanges and the new message to Grok with storage disabled in the Responses request. Clear resets the in-memory transcript. Optional web research uses a short allowlist and requires source links. Speech recognition is browser-dependent and can send audio to the browser vendor. No coordinates are added. Match results come from planner.js. Review opens the existing simulated plan without reserving anything.
+
+The function is disabled in production. Keep deployment protection enabled. The burst limit is per function instance. Before wider access, use shared rate limiting, spending limits and an appropriate access policy.

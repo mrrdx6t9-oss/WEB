@@ -50,6 +50,15 @@ export default async function handler(req,res){
  try{
   const response=await fetch('https://api.grok.com/v1/responses',{method:'POST',redirect:'error',signal:AbortSignal.timeout(35000),
    headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify(body)})
+  // Classify upstream failures without returning or logging raw provider text.
+  if(response.status===403||response.status===400){
+   const info=(await response.text()).slice(0,4096)
+   if(/credits?|billing|spend(ing)? limit|payment method|balance/i.test(info))return fail(502,'billing')
+   if(/country|region|geographic/i.test(info))return fail(502,'region')
+   if(/permission|scope|acl/i.test(info))return fail(502,'permission')
+   if(/model/i.test(info))return fail(502,'model')
+   if(/cloudflare|<html/i.test(info))return fail(502,'network')
+  }
   if(!response.ok)return fail(502,({401:'credentials',403:'access',402:'billing',429:'quota',404:'model',400:'format'})[response.status]||'provider')
   const data=await response.json()
   const parts=data.output?.filter(p=>p.type==='message').flatMap(m=>m.content||[])||[]

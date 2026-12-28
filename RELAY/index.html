@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="river.css">
 <script type="module" src="app.js"></script>
+<link rel="stylesheet" href="chat.css">
 <script type="module" src="assistant.js"></script>
 <link rel="stylesheet" href="light.css">
 <link rel="stylesheet" href="optics.css">
@@ -120,14 +121,28 @@
 </section>
  <section id="assistant" class="chapter frame">
   <div class="eyebrow"><span>07</span><span data-t="ask">Ask Relay</span></div><h2 data-t="chat">Plan in your own words.</h2>
-  <p data-t="chatnote">Optional AI chat sends messages and demo details to the model provider you choose. Use fictional details only. The service buttons work without a key.</p>
+  <div id="grok">
+   <div class="row"><strong>RELAY × Grok</strong><button id="clear-chat" type="button"></button></div>
+   <p id="privacy"></p>
+   <div id="thread" role="log" aria-live="polite"></div>
+   <button id="sample" type="button"></button>
+   <form id="compose">
+    <textarea id="message" required maxlength="900" rows="3"></textarea>
+    <div class="controls"><label><input type="checkbox" id="research"><span></span></label>
+    <button type="button" id="dictate" hidden></button><button type="submit" id="send"></button></div>
+   </form>
+   <div id="notice" role="status"></div>
+   <a href="#services" data-t="services">Services</a>
+  </div>
+  <details id="legacy"><summary>Other AI providers</summary>
+  <p data-t="chatnote">The optional browser assistant uses your selected provider and its own settings.</p>
   <p id="assistant-status" role="status">Loading the browser assistant…</p>
   <div id="agent-app">
     <div data-ns-slot="header"></div>
     <div class="modelbar"><div data-ns-slot="agents"></div>
     <details class="settings"><summary>AI model settings</summary><div data-ns-slot="settings"></div></details></div>
     <div data-ns-slot="chat"></div>
-  </div>
+  </div></details>
 </section>
 </div>
 <div data-column="map" hidden>
