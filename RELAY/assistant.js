@@ -112,3 +112,49 @@ el('compose').onsubmit=async e=>{
  }catch(error){if(controller===pending)notice.textContent=words()[error.message==='uncited'?11:8]}
  finally{clearTimeout(timer);if(controller===pending){pending=null;busy(false)}}
 }
+
+// Production has no hosted Grok endpoint. Keep it available on protected previews.
+import {registerActions} from './site-actions.js'
+if (new URLSearchParams(location.search).get('previewChat') !== 'grok') {
+  el('grok').hidden=true
+  const actions=new Map()
+  registerActions({register:action=>actions.set(action.name,action)})
+  const lab=document.createElement('section')
+  lab.id='practice-tools'
+  lab.innerHTML=`
+    <style>
+    #practice-tools{margin:22px 0;padding:clamp(16px,3vw,32px);background:var(--surface);border-radius:22px}
+    #practice-tools p{font-size:16px;line-height:1.5;margin:12px 0;max-width:64ch}
+    #practice-tools .choices{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+    #practice-tools [aria-pressed=true]{background:var(--ink);color:var(--paper)}
+    #practice-tools output{display:block;font-size:17px;line-height:1.55;margin:16px 0}
+    #legacy>summary{padding:16px 0}
+    </style>
+    <strong>Try the agent tools · No key needed</strong>
+    <p>Choose a region to run the same capacity check the agent uses. This example keeps six people together at a step-free hub. All figures are fictional.</p>
+    <div class="choices"></div><output aria-live="polite"></output>
+    <button class="primary" type="button" id="inspect-plan">Review practice plan</button>`
+  const details=el('legacy')
+  details.before(lab)
+  details.querySelector('summary').textContent='Browser agents · Connect your own AI provider'
+  const regions=actions.get('read_hubs').execute({}).sites
+  let request
+  for (const [area,region] of Object.entries(regions)) {
+    const button=document.createElement('button')
+    button.type='button'
+    button.className='outline'
+    button.textContent=region.name
+    lab.querySelector('.choices').append(button)
+    button.onclick=()=>{
+      request={area,people:6,needs:['shelter','supplies','transport'],stepFree:true}
+      const {best}=actions.get('compare_hubs').execute(request)
+      const units={shelter:'beds',supplies:'kits',transport:'seats'}
+      lab.querySelector('output').textContent=best.hub+' — '+best.lines.map(l=>l.covered+'/6 '+units[l.key]).join(' · ')
+      for(const b of lab.querySelectorAll('.choices button'))b.setAttribute('aria-pressed',String(button===b))
+    }
+    if(area==='river')button.click()
+  }
+  for(const b of lab.querySelectorAll('.choices button'))if(!b.hasAttribute('aria-pressed'))b.setAttribute('aria-pressed','false')
+  el('inspect-plan').onclick=()=>actions.get('show_plan').execute(request)
+  details.open=true
+}
